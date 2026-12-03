@@ -4,6 +4,21 @@ Stand: 18.10.2026. Dieses Dokument dient als vollständiger Kontext für neue Cl
 
 ---
 
+## Web-Richtlinie (03.12.2026, Branch `richtlinie-umsetzung`, noch nicht gemergt)
+
+Umsetzung der Web-Richtlinie (Vorlesung BIS3051 Web Applications), Commit 0987f01:
+- Sprunglink „Zum Inhalt springen“ (erster Tab-Stopp, `.skip-link`); Seiteninhalt steckt in `<div id="inhalt" tabIndex={-1}>`.
+  Nach Seitenwechsel per Tastatur springt der Fokus dorthin (nur wenn vorher etwas außerhalb des Inhalts fokussiert war).
+- Schriften selbst gehostet über `@fontsource/*` (Import in `src/main.jsx`, nur Lateinisch, nur benutzte Schnitte);
+  der Google-Fonts-Import in `App.jsx` ist entfernt (erledigt Punkt 4 der Branch-Reihenfolge).
+- Unbekannte `#/`-Adressen → `{ name: "notFound" }` → `NotFoundPage.jsx` (vorher still Startseite).
+- Seitentitel je Seite (`PAGE_TITLES`/`pageTitle` in `App.jsx`), Meta-Beschreibung und Open Graph in `index.html`.
+- Links mit `target="_blank"`: sichtbares ↗ und „(öffnet in neuem Tab)“ für Screenreader.
+- Globale Regel für `prefers-reduced-motion`.
+- Offen: JS-Bundle ca. 1,2 MB (Code-Splitting, z. B. `src/data/stocks.js` nachladen); Impressum/Datenschutz (Kanzlei).
+
+---
+
 ## Neuer Stand 18.10.2026 (geht allem Älteren vor)
 
 ### Ausrichtung
