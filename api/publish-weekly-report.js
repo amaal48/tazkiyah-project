@@ -25,7 +25,8 @@ import { sendResendEmail } from "../src/lib/resend.js";
 import { createPublishRepo, publishDueReports } from "../src/weekly/publish.js";
 import { createImportRepo, createNotionClient, importFromNotion, DEFAULT_PARENT_PAGE_ID } from "../src/weekly/notionImport.js";
 
-const FROM = "Tazkiyah <onboarding@resend.dev>";
+// Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
+const FROM = (process.env.RESEND_FROM_EMAIL || "").trim() || "Tazkiyah <onboarding@resend.dev>";
 
 export default async function handler(req, res) {
   const secret = (process.env.CRON_SECRET || "").trim();
