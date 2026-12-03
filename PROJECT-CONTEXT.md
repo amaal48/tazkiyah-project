@@ -897,3 +897,11 @@ Abgeleitet (mit * im Code markiert): `--bg-deep`/`--track` #EFE7D3 (Hover, Balke
 **Barrierefreiheit:** Text mind. 4,5 : 1 (3 : 1 ab 24 px bzw. 18,7 px fett); am 16.10.2026 automatisch auf allen Seiten gemessen (Startseite, Tazkiyah 30, Aktien, Aktienseiten, Methodik, Methodik 2, Lernen mit allen Reitern, Kontakt, Erklärseite, Kalender, Berichte, Anmeldung): keine Unterschreitung. Tippflächen mind. 44 × 44 px, Fokus immer sichtbar (2 px `--primary`, auf Grün `--gold-light`). Bekannt: Der vorgegebene Eingabe-Rand #B9AC8C erreicht auf Papier nur 2,0 : 1 (für Feldränder werden 3 : 1 empfohlen); Felder haben deshalb immer ein sichtbares Label. Handy (390 px): kein seitliches Scrollen (die Tabelle der Aktiensuche scrollt in ihrem eigenen Kasten).
 
 Design B (05.10.2026, `docs/UI-DESIGN-B.md`) gilt nicht mehr.
+
+## Kontaktseite überarbeitet (03.12.2026, Branch `kontakt-ausbau`)
+
+- Zweispaltig ab Desktop (links „Schreib uns“ mit drei Hinweisen und Links zu Methodik/Akademie, rechts Formular), auf dem Handy untereinander.
+- Thema als Auswahlknöpfe (Radio-Gruppe mit fieldset/legend, Pfeiltasten, 44 px hoch) statt Auswahlliste.
+- Neues Thema `pruefung` („Prüfung wünschen“) im Formular und in der Benachrichtigung (Betreff „Kontakt (Prüfung wünschen): …“). Gespeichert wird es weiter als `sonstiges` (`storedTopic()` in `src/lib/contact.js`), damit `contact_messages` unverändert bleibt.
+- Nach dem Senden: Bestätigung mit Fokus auf der Überschrift, Knöpfe „Zur Startseite“ und „Weitere Nachricht schreiben“ (E-Mail und Name bleiben stehen).
+- Eingangsbestätigung per E-Mail: weiterhin programmiert, aber aus, bis die eigene Domain bei Resend eingerichtet und `CONTACT_FROM_EMAIL` gesetzt ist.

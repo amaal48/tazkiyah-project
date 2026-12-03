@@ -56,7 +56,7 @@ test("Kontakt mit Vorbelegung über die Adresse", () => {
 });
 
 test("Vorbelegung des Formulars nutzt nur vorhandene Themen", () => {
-  assert.deepEqual(contactPrefill("pruefung", "AAPL"), { topic: "sonstiges", message: "Prüfung gewünscht: AAPL\n\n" });
+  assert.deepEqual(contactPrefill("pruefung", "AAPL"), { topic: "pruefung", message: "Prüfung gewünscht: AAPL\n\n" });
   assert.equal(contactPrefill("fehler", null).topic, "fehler");
   assert.equal(contactPrefill("unbekannt", "X").topic, "allgemein");
 });

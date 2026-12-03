@@ -24,6 +24,7 @@ import {
   CONFIRMATION_SUBJECT,
   CONFIRMATION_TEXT,
   buildContactNotification,
+  storedTopic,
   validateContact,
 } from "../src/lib/contact.js";
 import { sendResendEmail } from "../src/lib/resend.js";
@@ -101,7 +102,7 @@ export default async function handler(req, res) {
   // Speichern
   const { data: saved, error: insertError } = await supabase
     .from("contact_messages")
-    .insert({ email: msg.email, name: msg.name || null, topic: msg.topic, message: msg.message })
+    .insert({ email: msg.email, name: msg.name || null, topic: storedTopic(msg.topic), message: msg.message })
     .select("id,created_at")
     .single();
   if (insertError) {
