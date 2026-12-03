@@ -15,7 +15,18 @@ Umsetzung der Web-Richtlinie (Vorlesung BIS3051 Web Applications), Commit 0987f0
 - Seitentitel je Seite (`PAGE_TITLES`/`pageTitle` in `App.jsx`), Meta-Beschreibung und Open Graph in `index.html`.
 - Links mit `target="_blank"`: sichtbares ↗ und „(öffnet in neuem Tab)“ für Screenreader.
 - Globale Regel für `prefers-reduced-motion`.
-- Offen: JS-Bundle ca. 1,2 MB (Code-Splitting, z. B. `src/data/stocks.js` nachladen); Impressum/Datenschutz (Kanzlei).
+- Geprüft (03.12.2026): alle Tests (lib, screening, scripts, calendar) grün, Build ok, oxlint ohne neue Fehler
+  (die 2 bestehenden Fehler gab es schon auf main). Im Testbrowser: Sprunglink ist erster Tab-Stopp, Seitentitel stimmen,
+  `#/gibt-es-nicht` zeigt die neue Seite, Schriften laden lokal, 375 px ohne seitliches Scrollen.
+- Farben: Kontrast aller Textfarben auf Papier/Fläche mind. 5,1 : 1, keine Änderung nötig. Gold `#B08A3E` bleibt nur für Linien (2,8 : 1).
+
+**Stand:** gepusht und am 03.12.2026 auf `main` gemergt (`06b7cb7`), damit auf Vercel live.
+
+**Offen**
+- Impressum und Datenschutzerklärung (Kanzlei). In der Datenschutzerklärung: keine Schriften mehr von Google Fonts.
+- Ladezeit: JS-Bundle ca. 1,2 MB → Code-Splitting, z. B. `src/data/stocks.js` erst bei Bedarf laden. Eigener Branch.
+- Inhaltliche Punkte der Richtlinie (Personas, Ziele mit Zahlen, Hex-Werte in die Farbtabelle) ergänzt Amaal im Dokument
+  „Tazkiyah – Web-Richtlinie“: https://claude.ai/artifact/Dyr9sWZ5hdhRad9RBoUb8Q
 
 ---
 
