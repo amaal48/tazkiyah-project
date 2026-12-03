@@ -904,4 +904,5 @@ Design B (05.10.2026, `docs/UI-DESIGN-B.md`) gilt nicht mehr.
 - Thema als Auswahlknöpfe (Radio-Gruppe mit fieldset/legend, Pfeiltasten, 44 px hoch) statt Auswahlliste.
 - Neues Thema `pruefung` („Prüfung wünschen“) im Formular und in der Benachrichtigung (Betreff „Kontakt (Prüfung wünschen): …“). Gespeichert wird es weiter als `sonstiges` (`storedTopic()` in `src/lib/contact.js`), damit `contact_messages` unverändert bleibt.
 - Nach dem Senden: Bestätigung mit Fokus auf der Überschrift, Knöpfe „Zur Startseite“ und „Weitere Nachricht schreiben“ (E-Mail und Name bleiben stehen).
-- Eingangsbestätigung per E-Mail: weiterhin programmiert, aber aus, bis die eigene Domain bei Resend eingerichtet und `CONTACT_FROM_EMAIL` gesetzt ist.
+- Eigene Domain (03.12.2026): **tazkiyah.de** bei IONOS (Mail Basic 5, Domain inklusive, 12 Monate Mindestlaufzeit), Postfach **kontakt@tazkiyah.de**. Bei Resend eingetragen (Region eu-west-1, nur Senden: DKIM `resend._domainkey`, MX/TXT `send`; Empfang aus, damit das IONOS-Postfach unberührt bleibt).
+- Absender aller Mails über neue Variable `RESEND_FROM_EMAIL` (api/contact.js, api/notify-questions.js, api/publish-weekly-report.js; ohne sie weiter onboarding@resend.dev). Eingangsbestätigung an, sobald in Vercel `CONTACT_FROM_EMAIL` gesetzt ist (beide: `Tazkiyah <kontakt@tazkiyah.de>`).

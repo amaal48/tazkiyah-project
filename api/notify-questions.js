@@ -24,7 +24,8 @@ import { createClient } from "@supabase/supabase-js";
 import { DIGEST_LIMIT, buildQuestionDigest } from "../src/lib/questionDigest.js";
 import { sendResendEmail } from "../src/lib/resend.js";
 
-const FROM = "Tazkiyah <onboarding@resend.dev>";
+// Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
+const FROM = (process.env.RESEND_FROM_EMAIL || "").trim() || "Tazkiyah <onboarding@resend.dev>";
 const CONTACT_GRACE_MS = 10 * 60 * 1000;
 
 function fail(res, status, error) {

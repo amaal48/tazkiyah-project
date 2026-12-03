@@ -14,6 +14,7 @@
 //   SUPABASE_SERVICE_ROLE_KEY  — vorhanden (geheim, nur serverseitig)
 //   RESEND_API_KEY             — geheim, von resend.com
 //   CONTACT_NOTIFY_EMAIL       — optional, Empfänger der Benachrichtigung (sonst QUESTIONS_NOTIFY_EMAIL)
+//   RESEND_FROM_EMAIL          — optional, Absender für alle Mails (sonst onboarding@resend.dev)
 //   CONTACT_FROM_EMAIL         — optional, erst nach eigener Domain bei Resend setzen; schaltet die
 //                                Eingangsbestätigung an den Absender ein (höchstens eine je Adresse und 24 h)
 //
@@ -29,7 +30,8 @@ import {
 } from "../src/lib/contact.js";
 import { sendResendEmail } from "../src/lib/resend.js";
 
-const FROM = "Tazkiyah <onboarding@resend.dev>";
+// Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
+const FROM = (process.env.RESEND_FROM_EMAIL || "").trim() || "Tazkiyah <onboarding@resend.dev>";
 const MINUTE = 60 * 1000;
 const LIMIT_TOTAL = 20; // alle Nachrichten in 10 Minuten
 const LIMIT_TOTAL_WINDOW = 10 * MINUTE;
