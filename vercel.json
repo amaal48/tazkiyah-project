@@ -27,6 +27,9 @@
     },
     "api/update-calendar.js": {
       "maxDuration": 60
+    },
+    "api/publish-weekly-report.js": {
+      "maxDuration": 60
     }
   }
 }

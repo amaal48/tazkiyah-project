@@ -4,6 +4,30 @@ Stand: 18.10.2026. Dieses Dokument dient als vollständiger Kontext für neue Cl
 
 ---
 
+## Wochenbericht automatisch aus Notion (03.12.2026, Branch `notion-import`)
+
+Amaal prüft die Wochenberichte nicht mehr jede Woche selbst. Neuer Ablauf:
+1. **Samstag 6:54 (Berlin):** Die geplante Claude-Aufgabe „Wochenbericht Entwurf“ schreibt den Bericht, **prüft ihn selbst**
+   gegen die Quellen (Unbelegtes wird gestrichen, keine [eckigen Klammern]) und legt ihn unter „Wochenbericht – Ausarbeitung
+   (Checkliste)“ in Notion ab: oben grüner Kasten „Geprüft …“, darunter das angehakte Kästchen „Veröffentlichen“, dann
+   Prüfprotokoll, dann der Bericht. Ist die Datenlage zu dünn: gelber Kasten „Nicht geprüft“, kein Kästchen → erscheint nie.
+2. **Bis Montag 12 Uhr:** Amaal kann eine Ausgabe stoppen, indem sie den Haken „Veröffentlichen“ entfernt.
+3. **Montag 12 Uhr:** Der Cron `api/publish-weekly-report.js` liest zuerst Notion (`src/weekly/notionImport.js`,
+   Tests `notionImport.test.js`): geprüft + angehakt → Text mit `parseDraft()` aufteilen, als Entwurf anlegen bzw.
+   aktualisieren, Checkliste vollständig setzen (Schlüssel `automatisch` vermerkt die Herkunft) und freigeben; die
+   Datenbankregeln (keine Lücken, Checkliste) gelten unverändert. Haken entfernt → freigegebene Ausgabe zurück auf Entwurf.
+   Veröffentlichte/zurückgezogene Ausgaben werden nicht angefasst (Korrekturen weiter über die Prüfseite). Danach
+   veröffentlicht der Cron wie bisher. Probleme → Mail an die Redaktion.
+- **Einrichtung (einmalig):** Notion-Integration „Tazkiyah Website“ (nur Lesen) anlegen, Seite „Wochenbericht – Ausarbeitung
+  (Checkliste)“ mit ihr teilen, Schlüssel bei Vercel als `NOTION_TOKEN` eintragen (Production), neu deployen. Ohne
+  `NOTION_TOKEN` läuft alles wie vorher (Freigabe von Hand). Optional `NOTION_WOCHENBERICHT_PAGE_ID`.
+- **Test:** `/api/publish-weekly-report?dryRun=1` mit `CRON_SECRET` zeigt unter `notionImport`, was übernommen würde.
+- KW 47 und KW 48 sind am 03.12.2026 von Claude geprüft und angehakt (erscheinen beim nächsten Montagslauf, da ihre
+  Erscheinungszeit schon vorbei ist). KW 43–46 sind ungeprüft und werden nicht übernommen.
+- Die Prüfseite (Redaktion) bleibt für Korrekturen, Zurückziehen und Freigabe von Hand.
+
+---
+
 ## Web-Richtlinie (03.12.2026, Branch `richtlinie-umsetzung`, am 03.12.2026 auf `main` gemergt, Merge-Commit `06b7cb7`)
 
 Umsetzung der Web-Richtlinie (Vorlesung BIS3051 Web Applications), Commit 0987f01:
