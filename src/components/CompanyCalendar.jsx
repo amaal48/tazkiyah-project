@@ -38,6 +38,7 @@ function SecLink({ url, children }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
       {children}
+      <span aria-hidden="true"> ↗</span><span className="sr-only-label"> (öffnet in neuem Tab)</span>
     </a>
   );
 }

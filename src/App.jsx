@@ -33,6 +33,7 @@ import CalendarPage from "./components/CalendarPage.jsx";
 import StartPage from "./components/StartPage.jsx";
 import PortfolioPage from "./components/PortfolioPage.jsx";
 import ContactPage from "./components/ContactPage.jsx";
+import NotFoundPage from "./components/NotFoundPage.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { SidebarDesktop } from "./components/Sidebar.jsx";
 import BasisLine from "./components/screening/BasisLine.jsx";
@@ -446,6 +447,41 @@ function SectorsPage({ onBack }) {
 
 /* ---------- Root ---------- */
 
+// Titel im Browser-Tab je Seite (Web-Richtlinie: Orientierung auf jeder Seite, auch für Screenreader und Suchmaschinen)
+const SITE_NAME = "Tazkiyah";
+const PAGE_TITLES = {
+  home: "Tazkiyah – Investieren verstehen, mit islamischen Werten",
+  tazkiyah30: "Die Tazkiyah 30",
+  aktien: "Aktiensuche",
+  criterion: "Prüfkriterium",
+  methodik: "Methodik",
+  methodik2: "Methodik (vereinfacht)",
+  faq: "Akademie",
+  reports: "Wochenbericht",
+  blog: "Blog",
+  redaktion: "Redaktion",
+  redaktionVorschau: "Vorschau",
+  kontakt: "Kontakt",
+  watchlist: "Watchlist",
+  calendar: "Kalender",
+  portfolio: "Portfolio",
+  sectors: "Branchen",
+  profile: "Profil",
+  security: "Sicherheit",
+  settings: "Einstellungen",
+  privacy: "Datenschutz",
+  notFound: "Seite nicht gefunden",
+};
+function pageTitle(page, { ticker, lessonSlug } = {}) {
+  if (page === "home") return PAGE_TITLES.home;
+  if (page === "detail" && ticker) return `${ticker} · Aktie · ${SITE_NAME}`;
+  if (page === "lesson" && lessonSlug) {
+    const l = lessonBySlug(lessonSlug);
+    if (l) return `${l.nr} ${l.title} · Akademie · ${SITE_NAME}`;
+  }
+  return PAGE_TITLES[page] ? `${PAGE_TITLES[page]} · ${SITE_NAME}` : SITE_NAME;
+}
+
 // Seitenleiste eingeklappt? Nur eine Bequemlichkeit je Browser; ohne Speicher (privates Fenster) ausgeklappt.
 const SIDEBAR_STORAGE_KEY = "tazkiyah-seitenleiste-eingeklappt";
 function readSidebarCollapsed() {
@@ -467,7 +503,7 @@ const FOOTER_LINK =
   "-my-3 inline-flex min-h-[44px] items-center text-[var(--footer-link)] underline decoration-[var(--footer-link)]/50 underline-offset-2 hover:decoration-[var(--footer-link)]";
 
 // Seiten, die über die Hash-Adresse geöffnet werden (siehe src/lib/hashRoute.js)
-const ROUTED_PAGES = ["tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau"];
+const ROUTED_PAGES = ["tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "notFound"];
 
 export default function TazkiyahPrototype() {
   const [page, setPage] = useState("home"); // home | tazkiyah30 | aktien | detail | criterion | methodik | portfolio | watchlist | reports | faq | sectors | …
@@ -585,11 +621,30 @@ export default function TazkiyahPrototype() {
       setPage("methodik");
       setActiveAnchor(methodikAnchorRef.current);
       methodikAnchorRef.current = null;
+    } else if (route.name === "notFound") {
+      setPage("notFound");
+      setActiveAnchor(null);
     } else {
       // "#/": von einer Adress-Seite zurück zur Startseite; page-Seiten (Watchlist usw.) bleiben
       setPage((p) => (ROUTED_PAGES.includes(p) ? "home" : p));
     }
   }, [route]);
+
+  // Titel im Browser-Tab
+  useEffect(() => {
+    document.title = pageTitle(page, { ticker: selectedTicker, lessonSlug });
+  }, [page, selectedTicker, lessonSlug]);
+
+  // Nach einem Seitenwechsel den Fokus an den Inhalt geben (Tastatur, Screenreader).
+  // Nur wenn vorher etwas außerhalb des Inhalts den Fokus hatte (z. B. ein Punkt der Seitenleiste):
+  // nicht beim ersten Laden (Fokus auf body) und nicht, wenn die neue Seite den Fokus schon selbst gesetzt hat.
+  const contentKey = [page, selectedTicker, lessonSlug, blogSlug, reportSlugState, criterionId].join("|");
+  useEffect(() => {
+    const active = document.activeElement;
+    const inhalt = document.getElementById("inhalt");
+    if (!inhalt || !active || active === document.body || inhalt.contains(active)) return;
+    inhalt.focus({ preventScroll: true });
+  }, [contentKey]);
 
   // Klick in der Navigation: zur Seite navigieren, optional zu einem Abschnitt scrollen
   // und/oder einen Status-/Sektor-Filter im Screener vorbelegen
@@ -633,8 +688,6 @@ export default function TazkiyahPrototype() {
   return (
     <div className="app-root min-h-screen w-full bg-[var(--bg)] text-[var(--text)] antialiased">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
         /* Tazkiyah Design B2 „Das Muster, hell“ (16.10.2026) — einziges Theme, kein Dark Mode.
            Grundfarben laut Vorgabe; mit * markierte Werte sind abgeleitet (Flächen für Status, Hover). */
         :root {
@@ -747,10 +800,34 @@ export default function TazkiyahPrototype() {
         @keyframes tz-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
 
+        /* Sprunglink „Zum Inhalt springen“: erst bei Tastaturfokus sichtbar */
+        .skip-link { position: absolute; left: 16px; top: -200px; z-index: 100; background: var(--green-deep); color: var(--paper); padding: 12px 20px; font-weight: 600; text-decoration: underline; }
+        .skip-link:focus { top: 16px; outline: 2px solid var(--gold-light); outline-offset: 2px; }
+        /* Inhaltsbereich bekommt nach Seitenwechsel den Fokus, ohne Rahmen */
+        #inhalt:focus { outline: none; }
+
+        /* Weniger Bewegung, wenn im System eingestellt (WCAG 2.3) */
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+
         .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
         .font-body { font-family: 'Source Sans 3', system-ui, sans-serif; }
         .app-root { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
       `}</style>
+
+      {page !== "redaktionVorschau" && (
+        <a
+          href="#inhalt"
+          className="skip-link"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("inhalt")?.focus();
+          }}
+        >
+          Zum Inhalt springen
+        </a>
+      )}
 
       {page !== "redaktionVorschau" && (
       <SiteHeader
@@ -783,6 +860,7 @@ export default function TazkiyahPrototype() {
           />
         )}
       <div className="min-w-0 flex-1">
+        <div id="inhalt" tabIndex={-1}>
         {page === "home" && <StartPage onGo={goTo} />}
         {page === "tazkiyah30" && FEATURE_TAZKIYAH30 && <Tazkiyah30Page />}
         {page === "aktien" && <AktienPage initialQuery={aktienQuery} />}
@@ -826,6 +904,8 @@ export default function TazkiyahPrototype() {
             prefillTicker={contactPrefill.ticker}
           />
         )}
+        {page === "notFound" && <NotFoundPage />}
+        </div>
 
         {/* Fußzeile über die volle Breite (nicht in der Handy-Vorschau der Redaktion) */}
         {page !== "redaktionVorschau" && (

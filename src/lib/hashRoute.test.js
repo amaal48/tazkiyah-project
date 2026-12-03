@@ -42,6 +42,12 @@ test("Detailseite und Sprungmarken wie bisher", () => {
   assert.deepEqual(parseHash(""), { name: "home" });
 });
 
+test("Unbekannte Adressen führen auf „nicht gefunden“, #/ bleibt die Startseite", () => {
+  assert.deepEqual(parseHash("#/"), { name: "home" });
+  assert.deepEqual(parseHash("#/gibt-es-nicht"), { name: "notFound" });
+  assert.deepEqual(parseHash("#/aktie"), { name: "notFound" });
+});
+
 test("Kontakt mit Vorbelegung über die Adresse", () => {
   assert.deepEqual(parseHash("#/kontakt"), { name: "kontakt", topic: null, ticker: null });
   assert.deepEqual(parseHash(routes.kontakt({ topic: "pruefung", ticker: "aapl" })), { name: "kontakt", topic: "pruefung", ticker: "AAPL" });

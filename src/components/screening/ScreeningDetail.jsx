@@ -86,6 +86,7 @@ function FilingLink({ criterion, filing }) {
       <a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
         {what} im {form}
         {filing.filingDate ? ` vom ${fmtDate(filing.filingDate)}` : ""} nachlesen
+        <span aria-hidden="true"> ↗</span><span className="sr-only-label"> (öffnet in neuem Tab)</span>
       </a>
     </span>
   );
@@ -201,6 +202,7 @@ function Review({ review }) {
             {url ? (
               <a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
                 {review.sourceNote || "Dokument öffnen"}
+                <span aria-hidden="true"> ↗</span><span className="sr-only-label"> (öffnet in neuem Tab)</span>
               </a>
             ) : (
               review.sourceNote

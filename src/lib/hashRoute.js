@@ -23,6 +23,7 @@
 //   #/redaktion/wochenbericht/<id>       intern: Ausgabe prüfen
 //   #/redaktion/vorschau                 intern: Handy-Vorschau im iframe der Prüfseite
 //   #/kontakt          Kontaktformular, optional vorausgefüllt: #/kontakt?thema=fehler&aktie=AAPL
+//   alles andere mit "#/"  Seite „nicht gefunden“ (notFound)
 
 import { useEffect, useState } from "react";
 
@@ -43,6 +44,7 @@ export function parseHash(hash = typeof window !== "undefined" ? window.location
         return p;
       }
     });
+  if (parts.length === 0) return { name: "home" };
   if (parts[0] === "aktie" && parts[1]) return { name: "stock", ticker: parts[1].toUpperCase() };
   if (parts[0] === "kriterium" && parts[1]) return { name: "criterion", id: parts[1].toUpperCase() };
   if (parts[0] === "methodik") return { name: "methodik" };
@@ -74,7 +76,8 @@ export function parseHash(hash = typeof window !== "undefined" ? window.location
     const q = new URLSearchParams(query);
     return { name: "kontakt", topic: q.get("thema") || null, ticker: (q.get("aktie") || "").toUpperCase() || null };
   }
-  return { name: "home" };
+  // Unbekannte Adresse: eigene Seite „nicht gefunden“ statt stiller Startseite
+  return { name: "notFound" };
 }
 
 export const routes = {
