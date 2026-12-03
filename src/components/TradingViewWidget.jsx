@@ -77,6 +77,7 @@ export default function TradingViewWidget({ widget, config, symbol, linkLabel, c
         <div className="tradingview-widget-copyright text-sm text-[var(--muted)]">
           <a href={tradingViewSymbolUrl(symbol)} rel="noopener nofollow" target="_blank" className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
             <span className="blue-text">{linkLabel}</span>
+            <span aria-hidden="true"> ↗</span><span className="sr-only-label"> (öffnet in neuem Tab)</span>
           </a>
           <span className="trademark">&nbsp;by TradingView</span>
         </div>

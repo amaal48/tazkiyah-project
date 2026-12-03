@@ -312,6 +312,7 @@ export default function LessonPage({ slug }) {
                           {q.text ? ", " : ""}
                           <a href={q.url} target="_blank" rel="noopener noreferrer" className={inTextLink + " break-all"}>
                             {q.url.replace(/^https?:\/\//, "")}
+                            <span aria-hidden="true"> ↗</span><span className="sr-only-label"> (öffnet in neuem Tab)</span>
                           </a>
                         </>
                       )}
