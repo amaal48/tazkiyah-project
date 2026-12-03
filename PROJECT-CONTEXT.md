@@ -4,7 +4,7 @@ Stand: 18.10.2026. Dieses Dokument dient als vollständiger Kontext für neue Cl
 
 ---
 
-## Web-Richtlinie (03.12.2026, Branch `richtlinie-umsetzung`, noch nicht gemergt)
+## Web-Richtlinie (03.12.2026, Branch `richtlinie-umsetzung`, am 03.12.2026 auf `main` gemergt, Merge-Commit `06b7cb7`)
 
 Umsetzung der Web-Richtlinie (Vorlesung BIS3051 Web Applications), Commit 0987f01:
 - Sprunglink „Zum Inhalt springen“ (erster Tab-Stopp, `.skip-link`); Seiteninhalt steckt in `<div id="inhalt" tabIndex={-1}>`.
