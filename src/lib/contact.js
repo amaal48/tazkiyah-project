@@ -5,6 +5,7 @@
 
 export const CONTACT_TOPICS = [
   { value: "allgemein", label: "Allgemeine Frage" },
+  { value: "pruefung", label: "Prüfung wünschen" },
   { value: "fehler", label: "Fehler auf der Seite" },
   { value: "feedback", label: "Feedback" },
   { value: "sonstiges", label: "Sonstiges" },
@@ -19,14 +20,21 @@ const LINE_BREAK = /[\r\n]/;
 
 /**
  * Vorbelegung aus der Adresse (#/kontakt?thema=pruefung&aktie=AAPL):
- *   pruefung → Thema „Sonstiges“ und Text „Prüfung gewünscht: AAPL“ (Knopf „Prüfung wünschen“ auf der Aktienseite)
+ *   pruefung → Thema „Prüfung wünschen“ und Text „Prüfung gewünscht: AAPL“ (Knopf „Prüfung wünschen“ auf der Aktienseite)
  *   fehler   → Thema „Fehler auf der Seite“ (Link „Fehler melden“ auf den Tazkiyah 30)
- * „Prüfung wünschen“ nutzt ein vorhandenes Thema, damit Server und Tabelle contact_messages unverändert bleiben.
  */
 export function contactPrefill(topic, ticker) {
-  if (topic === "pruefung") return { topic: "sonstiges", message: `Prüfung gewünscht: ${ticker || "(Aktie)"}\n\n` };
+  if (topic === "pruefung") return { topic: "pruefung", message: `Prüfung gewünscht: ${ticker || "(Aktie)"}\n\n` };
   if (topic === "fehler") return { topic: "fehler", message: ticker ? `Fehler bei ${ticker}: ` : "" };
   return { topic: "allgemein", message: "" };
+}
+
+/**
+ * Thema, wie es in contact_messages gespeichert wird. „Prüfung wünschen“ wird als „sonstiges“
+ * gespeichert, damit die Tabelle unverändert bleibt; die Benachrichtigung nennt das echte Thema.
+ */
+export function storedTopic(value) {
+  return value === "pruefung" ? "sonstiges" : value;
 }
 
 export function topicLabel(value) {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONFIRMATION_TEXT, buildContactNotification, validateContact } from "./contact.js";
+import { CONFIRMATION_TEXT, buildContactNotification, contactPrefill, storedTopic, validateContact } from "./contact.js";
 
 const ok = { email: "  Max@Example.DE ", name: " Max ", topic: "feedback", message: "  Eine Nachricht mit Inhalt.  " };
 
@@ -34,7 +34,7 @@ test("Name höchstens 80 Zeichen", () => {
 });
 
 test("Thema nur aus der Liste", () => {
-  for (const topic of ["allgemein", "fehler", "feedback", "sonstiges"]) assert.equal(validateContact({ ...ok, topic }).ok, true);
+  for (const topic of ["allgemein", "pruefung", "fehler", "feedback", "sonstiges"]) assert.equal(validateContact({ ...ok, topic }).ok, true);
   assert.match(validateContact({ ...ok, topic: "werbung" }).error, /Thema/);
   assert.equal(validateContact({ ...ok, topic: undefined }).ok, false);
 });
@@ -66,4 +66,12 @@ test("Eingangsbestätigung enthält keine Platzhalter für Name oder Nachricht",
   assert.match(CONFIRMATION_TEXT, /^Hallo,\n\nvielen Dank für deine Nachricht\./);
   assert.match(CONFIRMATION_TEXT, /Du kannst direkt auf sie antworten\.\n$/);
   assert.doesNotMatch(CONFIRMATION_TEXT, /\$\{|Name|Nachricht:/);
+});
+
+test("Prüfung wünschen: eigenes Thema im Formular, gespeichert als sonstiges", () => {
+  assert.deepEqual(contactPrefill("pruefung", "AAPL"), { topic: "pruefung", message: "Prüfung gewünscht: AAPL\n\n" });
+  assert.equal(storedTopic("pruefung"), "sonstiges");
+  assert.equal(storedTopic("fehler"), "fehler");
+  const mail = buildContactNotification({ email: "a@b.de", name: "", topic: "pruefung", message: "Prüfung gewünscht: AAPL", created_at: "2026-12-03T10:00:00Z" });
+  assert.equal(mail.subject, "Kontakt (Prüfung wünschen): a@b.de");
 });
