@@ -12,6 +12,10 @@
 //   SITE_URL              — optional, Adresse der Website für den Link (sonst die Production-Adresse von Vercel)
 //   NEWSLETTER_ENABLED    — optional, Standard aus. Erst einschalten, wenn Domain, Double-Opt-in und
 //                           Datenschutzerklärung stehen; bis dahin keine Mails an Abonnenten.
+//   NOTION_TOKEN          — optional (03.12.2026): Schlüssel der Notion-Integration „Tazkiyah Website“. Ist er gesetzt,
+//                           übernimmt der Lauf vorher geprüfte und von Amaal freigegebene Wochenberichte aus Notion
+//                           (src/weekly/notionImport.js). Ohne Schlüssel läuft alles wie bisher (Freigabe von Hand).
+//   NOTION_WOCHENBERICHT_PAGE_ID — optional, Notion-Seite mit den Entwürfen (Standard: „Wochenbericht – Ausarbeitung“)
 //
 // Manuell, nur mit CRON_SECRET: /api/publish-weekly-report?dryRun=1 (zeigt nur, was erscheinen würde)
 //   curl -s -H "Authorization: Bearer $CRON_SECRET" "https://DEINE-ADRESSE/api/publish-weekly-report?dryRun=1"
@@ -19,6 +23,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { sendResendEmail } from "../src/lib/resend.js";
 import { createPublishRepo, publishDueReports } from "../src/weekly/publish.js";
+import { createImportRepo, createNotionClient, importFromNotion, DEFAULT_PARENT_PAGE_ID } from "../src/weekly/notionImport.js";
 
 // Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
 const FROM = (process.env.RESEND_FROM_EMAIL || "").trim() || "Tazkiyah <onboarding@resend.dev>";
@@ -45,12 +50,39 @@ export default async function handler(req, res) {
     return sendResendEmail({ apiKey, from: FROM, to, subject, text });
   };
 
+  const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const dryRun = req.query.dryRun === "1" || req.query.dryRun === "true";
+
+  // 1) Geprüfte Wochenberichte aus Notion übernehmen (nur mit NOTION_TOKEN)
+  const notionToken = (process.env.NOTION_TOKEN || "").trim();
+  let notionImport = "aus (NOTION_TOKEN fehlt)";
+  if (notionToken) {
+    try {
+      notionImport = await importFromNotion({
+        notion: createNotionClient({ token: notionToken }),
+        repo: createImportRepo(db),
+        parentId: (process.env.NOTION_WOCHENBERICHT_PAGE_ID || "").trim() || DEFAULT_PARENT_PAGE_ID,
+        dryRun,
+      });
+    } catch (e) {
+      notionImport = { fehler: [e.message] };
+    }
+    const fehler = notionImport.fehler || [];
+    if (fehler.length && !dryRun) {
+      await sendMail({
+        subject: "Wochenbericht: Übernahme aus Notion mit Problemen",
+        text: `Beim Übernehmen aus Notion ist etwas nicht durchgegangen. Betroffene Ausgaben erscheinen nicht automatisch.\n\n${fehler.map((f) => `- ${f}`).join("\n")}\n\nBitte die Notion-Seite prüfen oder die Ausgabe auf der Prüfseite von Hand freigeben.`,
+      });
+    }
+  }
+
+  // 2) Freigegebene Ausgaben veröffentlichen, deren Erscheinungszeit erreicht ist
   const summary = await publishDueReports({
-    repo: createPublishRepo(createClient(url, serviceKey, { auth: { persistSession: false } })),
+    repo: createPublishRepo(db),
     sendMail,
     siteUrl,
     newsletterEnabled: String(process.env.NEWSLETTER_ENABLED || "").toLowerCase() === "true",
-    dryRun: req.query.dryRun === "1" || req.query.dryRun === "true",
+    dryRun,
   });
-  return res.status(summary.errors.length ? 500 : 200).json(summary);
+  return res.status(summary.errors.length ? 500 : 200).json({ ...summary, notionImport });
 }
