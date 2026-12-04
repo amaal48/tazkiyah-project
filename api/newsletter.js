@@ -33,6 +33,9 @@ const hash = (t) => createHash("sha256").update(String(t)).digest("hex");
 const enabled = () => String(process.env.NEWSLETTER_ENABLED || "").toLowerCase() === "true";
 
 function siteUrl() {
+  // In der Vorschau zeigen Links auf die Vorschau des Branches (dort gibt es die Newsletter-Seiten schon)
+  const branch = (process.env.VERCEL_BRANCH_URL || "").trim();
+  if (process.env.VERCEL_ENV === "preview" && branch) return `https://${branch}`;
   const own = (process.env.SITE_URL || "").trim();
   if (own) return own;
   const prod = (process.env.VERCEL_PROJECT_PRODUCTION_URL || "").trim();
