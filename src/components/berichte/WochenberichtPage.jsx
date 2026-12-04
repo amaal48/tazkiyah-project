@@ -6,11 +6,12 @@
 // Eine Ausgabe: #/berichte/wochenbericht/2026-kw42 (WochenberichtArticle.jsx).
 // Daten: nur status = 'veroeffentlicht' (supabase_wochenbericht.sql); Entwürfe sind hier nie sichtbar.
 //
-// Abo-Feld vorerst NUR OPTIK („folgt in Kürze“): Es wird keine E-Mail-Adresse gespeichert oder gesendet,
-// bis eigene Domain, Double-Opt-in und Datenschutzerklärung stehen.
+// Abo-Feld: mit VITE_NEWSLETTER_ENABLED=true echtes Formular (api/newsletter.js, Double-Opt-in), sonst nur
+// Optik („folgt in Kürze“), ohne etwas zu speichern oder zu senden.
 
 import { useEffect, useMemo, useState } from "react";
 import { routes } from "../../lib/hashRoute.js";
+import { NEWSLETTER_UI, newsletterRequest } from "../../lib/newsletterClient.js";
 import { usePublishedReports } from "../../lib/weeklyReportsData.js";
 import { parseReportSlug, reportMinutes, reportSlug, splitSections } from "../../lib/weeklyReport.js";
 import { GreenBand, ManuscriptFrame, StarOutline } from "../ornaments.jsx";
@@ -26,8 +27,29 @@ function fmtLong(ts) {
 }
 const issueDate = (r) => r.veroeffentlicht_am || `${r.zeitraum_bis}T12:00:00Z`;
 
-/** Abo-Feld, nur Optik. Kein Formular, das etwas absendet. */
+/** Abo-Feld: Formular mit Double-Opt-in, solange der Newsletter aus ist nur Optik. */
 function SubscribeBox() {
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState(""); // Spam-Falle
+  const [status, setStatus] = useState("ready"); // ready | sending | sent | error
+  const [error, setError] = useState("");
+
+  async function submit(e) {
+    e.preventDefault();
+    if (status === "sending" || !email.trim()) return;
+    setStatus("sending");
+    setError("");
+    const r = await newsletterRequest({ action: "anmelden", email, website });
+    if (r.ok) setStatus("sent");
+    else {
+      setError(r.error);
+      setStatus("error");
+    }
+  }
+
+  const fieldClass = "min-h-[50px] w-full bg-[var(--paper)] px-4 text-[17px] text-[var(--text)] placeholder:text-[var(--muted)]";
+  const buttonClass = "min-h-[50px] bg-[var(--gold-light)] px-4 text-[16px] font-semibold text-[var(--green-deep)]";
+
   return (
     <GreenBand as="aside" opacity={0.2} className="min-w-0 flex-[1_1_320px]" aria-labelledby="abo-titel">
       <div className="px-8 py-10 max-[640px]:px-5 max-[640px]:py-8">
@@ -38,25 +60,64 @@ function SubscribeBox() {
         <p className="mt-3 text-[16px] leading-relaxed text-[var(--on-green-soft)]">
           Die drei wichtigsten Sätze der Woche, mit Link zur ganzen Ausgabe. Kostenlos, ohne Konto.
         </p>
-        <div className="mt-6 flex flex-col gap-2.5">
-          <label htmlFor="abo-mail" className="text-[14px] font-semibold text-[var(--gold-light)]">
-            E-Mail-Adresse
-          </label>
-          <input
-            id="abo-mail"
-            type="email"
-            disabled
-            aria-describedby="abo-hinweis"
-            placeholder="name@beispiel.de"
-            className="min-h-[50px] w-full cursor-not-allowed bg-[var(--paper)] px-4 text-[17px] text-[var(--text)] opacity-80 placeholder:text-[var(--muted)]"
-          />
-          <button type="button" disabled aria-describedby="abo-hinweis" className="min-h-[50px] cursor-not-allowed bg-[var(--gold-light)] px-4 text-[16px] font-semibold text-[var(--green-deep)] opacity-80">
-            Abo folgt in Kürze
-          </button>
-        </div>
-        <p id="abo-hinweis" className="mt-3.5 text-[14px] leading-relaxed text-[var(--on-green-soft)]">
-          Das Abo startet in Kürze, mit Bestätigungsmail und Abmeldung per Klick. Bis dahin speichern wir keine E-Mail-Adressen.
-        </p>
+        {!NEWSLETTER_UI ? (
+          <>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <label htmlFor="abo-mail" className="text-[14px] font-semibold text-[var(--gold-light)]">
+                E-Mail-Adresse
+              </label>
+              <input id="abo-mail" type="email" disabled aria-describedby="abo-hinweis" placeholder="name@beispiel.de" className={fieldClass + " cursor-not-allowed opacity-80"} />
+              <button type="button" disabled aria-describedby="abo-hinweis" className={buttonClass + " cursor-not-allowed opacity-80"}>
+                Abo folgt in Kürze
+              </button>
+            </div>
+            <p id="abo-hinweis" className="mt-3.5 text-[14px] leading-relaxed text-[var(--on-green-soft)]">
+              Das Abo startet in Kürze, mit Bestätigungsmail und Abmeldung per Klick. Bis dahin speichern wir keine E-Mail-Adressen.
+            </p>
+          </>
+        ) : status === "sent" ? (
+          <div role="status" className="mt-6 border border-[var(--gold-light-55)] px-4 py-4">
+            <p className="font-semibold text-[var(--gold-light)]">Fast geschafft</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--on-green-soft)]">
+              Wir haben dir eine Mail geschickt. Bitte bestätige dein Abo über den Link darin. Keine Mail da? Schau auch im Spam-Ordner nach.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="relative mt-6 flex flex-col gap-2.5">
+            <label htmlFor="abo-mail" className="text-[14px] font-semibold text-[var(--gold-light)]">
+              E-Mail-Adresse
+            </label>
+            <input
+              id="abo-mail"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status === "error") setStatus("ready");
+              }}
+              aria-describedby="abo-hinweis abo-fehler"
+              placeholder="name@beispiel.de"
+              className={fieldClass}
+            />
+            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: "1px", height: "1px", overflow: "hidden" }}>
+              <label htmlFor="abo-website">Website</label>
+              <input id="abo-website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+            </div>
+            <button type="submit" disabled={status === "sending"} className={buttonClass + " disabled:cursor-wait disabled:opacity-80"}>
+              {status === "sending" ? "Wird gesendet …" : "Wochenbericht abonnieren"}
+            </button>
+            <p id="abo-fehler" role="status" aria-live="polite" className="text-[14px] text-[var(--gold-light)]">
+              {status === "error" ? error : ""}
+            </p>
+          </form>
+        )}
+        {NEWSLETTER_UI && status !== "sent" && (
+          <p id="abo-hinweis" className="mt-1 text-[14px] leading-relaxed text-[var(--on-green-soft)]">
+            Du bekommst zuerst eine Mail zur Bestätigung. Abmelden geht jederzeit mit einem Klick in jeder Ausgabe. Wir nutzen deine Adresse nur für den Wochenbericht.
+          </p>
+        )}
       </div>
     </GreenBand>
   );

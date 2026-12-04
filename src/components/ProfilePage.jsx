@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { NEWSLETTER_UI, newsletterRequest } from "../lib/newsletterClient.js";
 import { Toast } from "./Toast";
 import { AccountNav } from "./AccountNav";
 
@@ -24,6 +25,7 @@ function PersonalInfoCard({ session, onToast }) {
   const [firstName, setFirstName] = useState(meta.first_name || "");
   const [lastName, setLastName] = useState(meta.last_name || "");
   const [newsletterOptIn, setNewsletterOptIn] = useState(!!meta.newsletter_opt_in);
+  const [savedOptIn, setSavedOptIn] = useState(!!meta.newsletter_opt_in);
   const [saving, setSaving] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState(null);
@@ -56,7 +58,18 @@ function PersonalInfoCard({ session, onToast }) {
         .eq("id", session.user.id);
       if (profileError) throw profileError;
 
-      onToast("success", "Profil erfolgreich aktualisiert.");
+      // Wochenbericht per Mail: An- oder Abmelden über api/newsletter (Double-Opt-in)
+      let message = "Profil erfolgreich aktualisiert.";
+      if (NEWSLETTER_UI && newsletterOptIn !== savedOptIn) {
+        const { data } = await supabase.auth.getSession();
+        const r = await newsletterRequest({ action: "konto", optIn: newsletterOptIn }, data?.session?.access_token);
+        if (!r.ok) throw new Error(r.error);
+        message = newsletterOptIn
+          ? "Profil gespeichert. Bitte bestätige den Wochenbericht über den Link in der Mail, die wir dir geschickt haben."
+          : "Profil gespeichert. Du bist vom Wochenbericht abgemeldet.";
+      }
+      setSavedOptIn(newsletterOptIn);
+      onToast("success", message);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -152,7 +165,7 @@ function PersonalInfoCard({ session, onToast }) {
             onChange={(e) => setNewsletterOptIn(e.target.checked)}
             className="mt-0.5"
           />
-          <span>Newsletter erhalten (jederzeit hier abbestellbar).</span>
+          <span>{NEWSLETTER_UI ? "Wochenbericht jeden Montag per Mail (mit Bestätigungsmail, jederzeit hier oder per Link abbestellbar)." : "Newsletter erhalten (jederzeit hier abbestellbar)."}</span>
         </label>
 
         {error && <p className="text-sm text-[var(--red-soft)]">{error}</p>}

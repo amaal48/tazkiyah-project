@@ -23,6 +23,8 @@
 //   #/redaktion/wochenbericht/<id>       intern: Ausgabe prüfen
 //   #/redaktion/vorschau                 intern: Handy-Vorschau im iframe der Prüfseite
 //   #/kontakt          Kontaktformular, optional vorausgefüllt: #/kontakt?thema=fehler&aktie=AAPL
+//   #/newsletter/bestaetigen?t=…   Newsletter-Abo bestätigen (Link aus der Bestätigungsmail)
+//   #/newsletter/abmelden?t=…      Newsletter abmelden (Link aus jeder Ausgabe)
 //   alles andere mit "#/"  Seite „nicht gefunden“ (notFound)
 
 import { useEffect, useState } from "react";
@@ -75,6 +77,9 @@ export function parseHash(hash = typeof window !== "undefined" ? window.location
   if (parts[0] === "kontakt") {
     const q = new URLSearchParams(query);
     return { name: "kontakt", topic: q.get("thema") || null, ticker: (q.get("aktie") || "").toUpperCase() || null };
+  }
+  if (parts[0] === "newsletter" && (parts[1] === "bestaetigen" || parts[1] === "abmelden")) {
+    return { name: "newsletter", mode: parts[1], token: new URLSearchParams(query).get("t") || null };
   }
   // Unbekannte Adresse: eigene Seite „nicht gefunden“ statt stiller Startseite
   return { name: "notFound" };

@@ -14,6 +14,7 @@
 // werden (siehe auch die BaFin-Einordnung im Projektstand).
 
 import { useEffect, useRef, useState } from "react";
+import { NEWSLETTER_UI, newsletterRequest } from "../lib/newsletterClient.js";
 import { supabase } from "../lib/supabaseClient";
 import { ArchFrame, ManuscriptFrame, RosetteOverlay, StarMark } from "./ornaments.jsx";
 
@@ -89,7 +90,12 @@ export function AuthPanel({ onClose, initialMode = "login" }) {
           },
         });
         if (error) throw error;
-        setInfo("Konto erstellt. Falls E-Mail-Bestätigung aktiviert ist, prüfe dein Postfach — sonst kannst du dich jetzt direkt einloggen.");
+        // Wochenbericht per Mail: eigene Bestätigungsmail (Double-Opt-in), unabhängig von der Konto-Bestätigung
+        const newsletter = NEWSLETTER_UI && newsletterOptIn ? await newsletterRequest({ action: "anmelden", email }) : null;
+        setInfo(
+          "Konto erstellt. Falls E-Mail-Bestätigung aktiviert ist, prüfe dein Postfach — sonst kannst du dich jetzt direkt einloggen." +
+            (newsletter?.ok ? " Für den Wochenbericht bekommst du eine eigene Mail zur Bestätigung." : "")
+        );
         setMode("login");
       } else if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {

@@ -241,7 +241,7 @@ export function buildNewsletterMail(r, url) {
     kurz = kurz.slice(m[0].length).trim();
   }
   const intro = kurz || String(r.drei_saetze || "").trim();
-  const text = [intro, "", `Ganzen Bericht lesen: ${url}`, "", REPORT_NOTICE, "", "Abmelden: Der Abmeldelink folgt mit dem Start des Newsletters."].join("\n");
+  const text = [intro, "", `Ganzen Bericht lesen: ${url}`, "", REPORT_NOTICE].join("\n");
   return { subject, intro, text };
 }
 

@@ -77,3 +77,10 @@ test("Akademie: Übersicht, Stufe, Glossar und Lektion", () => {
   assert.deepEqual(parseHash("#/lernen/1-3"), { name: "lesson", slug: "1-3" });
   assert.deepEqual(parseHash("#/lernen/2-10"), { name: "lesson", slug: "2-10" });
 });
+
+test("Newsletter: Bestätigen und Abmelden mit Token", () => {
+  assert.deepEqual(parseHash("#/newsletter/bestaetigen?t=abc_DEF-123"), { name: "newsletter", mode: "bestaetigen", token: "abc_DEF-123" });
+  assert.deepEqual(parseHash("#/newsletter/abmelden?t=xyz"), { name: "newsletter", mode: "abmelden", token: "xyz" });
+  assert.deepEqual(parseHash("#/newsletter/abmelden"), { name: "newsletter", mode: "abmelden", token: null });
+  assert.deepEqual(parseHash("#/newsletter"), { name: "notFound" });
+});

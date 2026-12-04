@@ -10,14 +10,15 @@
 //   RESEND_API_KEY        — vorhanden (Akademie-Fragen)
 //   REPORT_NOTIFY_EMAIL   — Empfänger der Mail „ist online“ (sonst QUESTIONS_NOTIFY_EMAIL)
 //   SITE_URL              — optional, Adresse der Website für den Link (sonst die Production-Adresse von Vercel)
-//   NEWSLETTER_ENABLED    — optional, Standard aus. Erst einschalten, wenn Domain, Double-Opt-in und
-//                           Datenschutzerklärung stehen; bis dahin keine Mails an Abonnenten.
+//   NEWSLETTER_ENABLED    — optional, Standard aus. Mit true: Ausgabe an bestätigte Abonnenten (newsletter_subscribers,
+//                           supabase_newsletter.sql). Auf Production erst mit Datenschutzerklärung einschalten.
 //
 // Manuell, nur mit CRON_SECRET: /api/publish-weekly-report?dryRun=1 (zeigt nur, was erscheinen würde)
 //   curl -s -H "Authorization: Bearer $CRON_SECRET" "https://DEINE-ADRESSE/api/publish-weekly-report?dryRun=1"
 
 import { createClient } from "@supabase/supabase-js";
-import { sendResendEmail } from "../src/lib/resend.js";
+import { sendResendBatch, sendResendEmail } from "../src/lib/resend.js";
+import { createNewsletterRepo, sendIssue } from "../src/newsletter/service.js";
 import { createPublishRepo, publishDueReports } from "../src/weekly/publish.js";
 
 // Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
@@ -45,11 +46,24 @@ export default async function handler(req, res) {
     return sendResendEmail({ apiKey, from: FROM, to, subject, text });
   };
 
+  const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+  // Newsletter an bestätigte Abonnenten (nur mit NEWSLETTER_ENABLED)
+  const sendNewsletter = (report, reportUrl) =>
+    sendIssue({
+      repo: createNewsletterRepo(db),
+      report,
+      reportUrl,
+      siteUrl,
+      sendBatch: (mails) =>
+        apiKey ? sendResendBatch({ apiKey, mails: mails.map((m) => ({ ...m, from: FROM, replyTo: FROM })) }) : { ok: false, error: "RESEND_API_KEY fehlt" },
+    });
+
   const summary = await publishDueReports({
-    repo: createPublishRepo(createClient(url, serviceKey, { auth: { persistSession: false } })),
+    repo: createPublishRepo(db),
     sendMail,
     siteUrl,
     newsletterEnabled: String(process.env.NEWSLETTER_ENABLED || "").toLowerCase() === "true",
+    sendNewsletter,
     dryRun: req.query.dryRun === "1" || req.query.dryRun === "true",
   });
   return res.status(summary.errors.length ? 500 : 200).json(summary);
