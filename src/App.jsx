@@ -33,6 +33,7 @@ import CalendarPage from "./components/CalendarPage.jsx";
 import StartPage from "./components/StartPage.jsx";
 import PortfolioPage from "./components/PortfolioPage.jsx";
 import ContactPage from "./components/ContactPage.jsx";
+import NewsletterPage from "./components/NewsletterPage.jsx";
 import NotFoundPage from "./components/NotFoundPage.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { SidebarDesktop } from "./components/Sidebar.jsx";
@@ -462,6 +463,7 @@ const PAGE_TITLES = {
   redaktion: "Redaktion",
   redaktionVorschau: "Vorschau",
   kontakt: "Kontakt",
+  newsletter: "Wochenbericht per Mail",
   watchlist: "Watchlist",
   calendar: "Kalender",
   portfolio: "Portfolio",
@@ -503,7 +505,7 @@ const FOOTER_LINK =
   "-my-3 inline-flex min-h-[44px] items-center text-[var(--footer-link)] underline decoration-[var(--footer-link)]/50 underline-offset-2 hover:decoration-[var(--footer-link)]";
 
 // Seiten, die über die Hash-Adresse geöffnet werden (siehe src/lib/hashRoute.js)
-const ROUTED_PAGES = ["tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "notFound"];
+const ROUTED_PAGES = ["tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
 
 export default function TazkiyahPrototype() {
   const [page, setPage] = useState("home"); // home | tazkiyah30 | aktien | detail | criterion | methodik | portfolio | watchlist | reports | faq | sectors | …
@@ -523,6 +525,7 @@ export default function TazkiyahPrototype() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [blogSlug, setBlogSlug] = useState(null);
   const [contactPrefill, setContactPrefill] = useState({ topic: null, ticker: null });
+  const [newsletterRoute, setNewsletterRoute] = useState({ mode: "bestaetigen", token: null });
   const [session, setSession] = useState(null);
   const [showAuth, setShowAuth] = useState(false); // false | "login" | "signup"
   const openAuth = (mode = "login") => setShowAuth(mode === "signup" ? "signup" : "login");
@@ -621,6 +624,10 @@ export default function TazkiyahPrototype() {
       setPage("methodik");
       setActiveAnchor(methodikAnchorRef.current);
       methodikAnchorRef.current = null;
+    } else if (route.name === "newsletter") {
+      setNewsletterRoute({ mode: route.mode, token: route.token });
+      setPage("newsletter");
+      setActiveAnchor(null);
     } else if (route.name === "notFound") {
       setPage("notFound");
       setActiveAnchor(null);
@@ -904,6 +911,7 @@ export default function TazkiyahPrototype() {
             prefillTicker={contactPrefill.ticker}
           />
         )}
+        {page === "newsletter" && <NewsletterPage key={newsletterRoute.mode + (newsletterRoute.token || "")} mode={newsletterRoute.mode} token={newsletterRoute.token} />}
         {page === "notFound" && <NotFoundPage />}
         </div>
 

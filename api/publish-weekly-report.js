@@ -10,8 +10,8 @@
 //   RESEND_API_KEY        — vorhanden (Akademie-Fragen)
 //   REPORT_NOTIFY_EMAIL   — Empfänger der Mail „ist online“ (sonst QUESTIONS_NOTIFY_EMAIL)
 //   SITE_URL              — optional, Adresse der Website für den Link (sonst die Production-Adresse von Vercel)
-//   NEWSLETTER_ENABLED    — optional, Standard aus. Erst einschalten, wenn Domain, Double-Opt-in und
-//                           Datenschutzerklärung stehen; bis dahin keine Mails an Abonnenten.
+//   NEWSLETTER_ENABLED    — optional, Standard aus. Mit true: Ausgabe an bestätigte Abonnenten (newsletter_subscribers,
+//                           supabase_newsletter.sql). Auf Production erst mit Datenschutzerklärung einschalten.
 //   NOTION_TOKEN          — optional (03.12.2026): Schlüssel der Notion-Integration „Tazkiyah Website“. Ist er gesetzt,
 //                           übernimmt der Lauf vorher geprüfte und von Amaal freigegebene Wochenberichte aus Notion
 //                           (src/weekly/notionImport.js). Ohne Schlüssel läuft alles wie bisher (Freigabe von Hand).
@@ -21,7 +21,8 @@
 //   curl -s -H "Authorization: Bearer $CRON_SECRET" "https://DEINE-ADRESSE/api/publish-weekly-report?dryRun=1"
 
 import { createClient } from "@supabase/supabase-js";
-import { sendResendEmail } from "../src/lib/resend.js";
+import { sendResendBatch, sendResendEmail } from "../src/lib/resend.js";
+import { createNewsletterRepo, sendIssue } from "../src/newsletter/service.js";
 import { createPublishRepo, publishDueReports } from "../src/weekly/publish.js";
 import { createImportRepo, createNotionClient, importFromNotion, DEFAULT_PARENT_PAGE_ID } from "../src/weekly/notionImport.js";
 
@@ -76,12 +77,24 @@ export default async function handler(req, res) {
     }
   }
 
+  // Newsletter an bestätigte Abonnenten (nur mit NEWSLETTER_ENABLED)
+  const sendNewsletter = (report, reportUrl) =>
+    sendIssue({
+      repo: createNewsletterRepo(db),
+      report,
+      reportUrl,
+      siteUrl,
+      sendBatch: (mails) =>
+        apiKey ? sendResendBatch({ apiKey, mails: mails.map((m) => ({ ...m, from: FROM, replyTo: FROM })) }) : { ok: false, error: "RESEND_API_KEY fehlt" },
+    });
+
   // 2) Freigegebene Ausgaben veröffentlichen, deren Erscheinungszeit erreicht ist
   const summary = await publishDueReports({
     repo: createPublishRepo(db),
     sendMail,
     siteUrl,
     newsletterEnabled: String(process.env.NEWSLETTER_ENABLED || "").toLowerCase() === "true",
+    sendNewsletter,
     dryRun,
   });
   return res.status(summary.errors.length ? 500 : 200).json({ ...summary, notionImport });

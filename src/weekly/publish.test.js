@@ -66,3 +66,28 @@ test("Fehler beim Veröffentlichen → Mail mit Fehlermeldung, Ausgabe bleibt fr
 test("Adresse der Ausgabe", () => {
   assert.equal(reportUrl("https://a.de//", { jahr: 2026, kw: 3 }), "https://a.de/#/berichte/wochenbericht/2026-kw03");
 });
+
+test("Newsletter: nur mit NEWSLETTER_ENABLED, Fehler gehen per Mail an die Redaktion", async () => {
+  const calls = [];
+  const sendNewsletter = async (row, url) => (calls.push([row.kw, url]), { sent: 3, failed: 0, errors: [] });
+  const off = await publishDueReports({ repo: fakeRepo(ROWS()), sendMail: async () => ({ ok: true }), siteUrl: "https://x.de", now: new Date("2026-10-19T10:05:00Z"), sendNewsletter });
+  assert.equal(off.newsletter, "aus");
+  assert.equal(calls.length, 0);
+
+  const on = await publishDueReports({ repo: fakeRepo(ROWS()), sendMail: async () => ({ ok: true }), siteUrl: "https://x.de", now: new Date("2026-10-19T10:05:00Z"), newsletterEnabled: true, sendNewsletter });
+  assert.deepEqual(on.newsletter, ["KW 42: 3 gesendet"]);
+  assert.deepEqual(calls, [[42, "https://x.de/#/berichte/wochenbericht/2026-kw42"]]);
+
+  const mails = [];
+  const bad = await publishDueReports({
+    repo: fakeRepo(ROWS()),
+    sendMail: async (m) => (mails.push(m), { ok: true }),
+    siteUrl: "https://x.de",
+    now: new Date("2026-10-19T10:05:00Z"),
+    newsletterEnabled: true,
+    sendNewsletter: async () => ({ sent: 1, failed: 2, errors: ["Resend 429"] }),
+  });
+  assert.equal(bad.published.length, 1);
+  assert.match(bad.errors[0], /Newsletter KW 42: Resend 429/);
+  assert.match(mails[1].subject, /Newsletter teilweise nicht versendet/);
+});

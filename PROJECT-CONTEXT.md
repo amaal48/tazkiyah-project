@@ -936,3 +936,19 @@ Design B (05.10.2026, `docs/UI-DESIGN-B.md`) gilt nicht mehr.
 - Vorgangsnummer `TZ-XXXXXX` aus der ID (`contactReference()`), steht auch in der Benachrichtigung an uns, damit Anfrage und Bestätigung zusammenpassen.
 - Logo und Links nutzen `SITE_URL` (optional, nach Umzug auf die Domain `https://tazkiyah.de` setzen), sonst die Vercel-Produktionsadresse. Das Logo erscheint erst, wenn `public/mail/logo.png` auf Production liegt.
 - `sendResendEmail()` nimmt jetzt optional `html` an.
+- Getestet 04.12.2026: gestaltete Bestätigung kommt im Posteingang an (iCloud), Logo, Thema, Eingangszeit und Vorgangsnummer korrekt; Absender Tazkiyah über tazkiyah.de, „Antwort an“ kontakt@tazkiyah.de.
+- Offen: `SITE_URL` = `https://tazkiyah.de` in Vercel setzen, sobald die Domain mit der Website verbunden ist. Verständlichere Meldung bei der Grenze „3 Nachrichten je Adresse in 24 h“ (bisher dieselbe Meldung wie bei der Gesamtgrenze). Zum Testen Gmail-Adressen mit „+“ nutzen (z. B. name+test1@gmail.com), damit die Grenze nicht greift.
+- Antworten von kontakt@tazkiyah.de aus Gmail: „Senden als“ mit smtp.ionos.de, Port 587, TLS.
+
+## Newsletter zum Wochenbericht (04.12.2026, Branch `newsletter`)
+
+**Stand:** gebaut und getestet (Tests, Build, Mails und Seiten gerendert), **auf Production aus**. Live erst mit Datenschutzerklärung (Newsletter, Resend, Speicherdauer).
+
+- **Anmelden:** jeder mit E-Mail, ohne Konto (Abo-Feld auf `#/berichte/wochenbericht`, Spam-Falle `website`), zusätzlich das Häkchen bei Registrierung und im Profil (Profil: An- und Abmelden über `action: "konto"` mit Supabase-Token, nur mit bestätigter Konto-Adresse).
+- **Double-Opt-in:** Mail „Bitte bestätige dein Abo“ mit Link `#/newsletter/bestaetigen?t=…` (48 h gültig, höchstens eine Mail je Adresse in 10 Minuten, insgesamt höchstens 50 in 10 Minuten). Bestätigt wird erst per Klick auf der Seite (Virenscanner rufen Links automatisch auf). Danach Willkommensmail.
+- **Abmelden:** Link in jeder Mail (`#/newsletter/abmelden?t=…`, Knopf) und Header `List-Unsubscribe` + `List-Unsubscribe-Post` (ein Klick in Gmail/Apple Mail, POST auf `api/newsletter?abmelden=…`). Abmelden **löscht** den Eintrag.
+- **Versand:** im Montags-Cron (`api/publish-weekly-report.js` → `sendNewsletter` in `src/weekly/publish.js`), an alle bestätigten Abonnenten in Paketen zu 100 (Resend Batch). `newsletter_deliveries` verhindert doppelten Versand; Fehler gehen per Mail an die Redaktion.
+- **Dateien:** `supabase_newsletter.sql` (Tabellen `newsletter_subscribers`, `newsletter_deliveries`, RLS ohne Policies, pg_cron löscht unbestätigte nach 7 Tagen), `api/newsletter.js`, `src/newsletter/service.js` (+ Tests), `src/lib/newsletter.js` (Mails), `src/lib/mailLayout.js` (gemeinsamer HTML-Rahmen), `src/lib/newsletterClient.js`, `src/components/NewsletterPage.jsx`.
+- **Schalter:** `NEWSLETTER_ENABLED=true` (Server: Anmelden und Versand) und `VITE_NEWSLETTER_ENABLED=true` (zeigt das Formular). Zum Testen beide nur für **Preview** setzen.
+- **Grenzen:** Resend-Tarif begrenzt Mails pro Tag/Monat (vor dem Launch prüfen). Abmelden per Link setzt das Profil-Häkchen nicht zurück (nur der Eintrag wird gelöscht).
+- Logo `public/mail/logo.png` am 04.12. durch die richtige Fassung (Cormorant, 346 × 84) ersetzt.

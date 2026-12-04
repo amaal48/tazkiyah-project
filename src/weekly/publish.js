@@ -8,8 +8,9 @@
 //   läuft nur oft genug, um den Zeitpunkt zu treffen.
 //   Danach eine kurze Mail an die Redaktion („Wochenbericht KW xx ist online“, mit Link), bei Fehler eine Mail
 //   mit der Fehlermeldung. Mail an Abonnenten nur mit NEWSLETTER_ENABLED (Standard aus); solange aus: keine Mails.
+//   Versand an Abonnenten über sendNewsletter(row, url) → { sent, failed, errors } (src/newsletter/service.js).
 
-import { buildNewsletterMail, buildOnlineNotice, reportSlug } from "../lib/weeklyReport.js";
+import { buildOnlineNotice, reportSlug } from "../lib/weeklyReport.js";
 
 export function reportUrl(siteUrl, r) {
   return `${String(siteUrl).replace(/\/+$/, "")}/#/berichte/wochenbericht/${reportSlug(r)}`;
@@ -18,9 +19,10 @@ export function reportUrl(siteUrl, r) {
 /**
  * repo: { dueReports(nowIso), markPublished(id) → Zeile oder null }
  * sendMail({ subject, text }) → { ok, error? }
+ * sendNewsletter(row, url) → { sent, failed, errors } (nur mit newsletterEnabled)
  */
-export async function publishDueReports({ repo, sendMail, siteUrl, now = new Date(), newsletterEnabled = false, dryRun = false }) {
-  const summary = { due: 0, published: [], errors: [], notified: [], newsletter: newsletterEnabled ? "vorbereitet, keine Empfängerliste" : "aus" };
+export async function publishDueReports({ repo, sendMail, siteUrl, now = new Date(), newsletterEnabled = false, sendNewsletter = null, dryRun = false }) {
+  const summary = { due: 0, published: [], errors: [], notified: [], newsletter: newsletterEnabled ? [] : "aus" };
   let due;
   try {
     due = await repo.dueReports(now.toISOString());
@@ -42,9 +44,21 @@ export async function publishDueReports({ repo, sendMail, siteUrl, now = new Dat
       const res = await sendMail(notice);
       if (res?.ok) summary.notified.push(`KW ${row.kw}`);
       else summary.errors.push(`Mail KW ${row.kw}: ${res?.error || "unbekannt"}`);
-      if (newsletterEnabled) {
-        // Vorbereitet: Inhalt steht fest, Versand folgt mit Empfängerliste, Double-Opt-in und Datenschutzerklärung.
-        buildNewsletterMail(row, url);
+      if (newsletterEnabled && sendNewsletter) {
+        try {
+          const n = await sendNewsletter(row, url);
+          summary.newsletter.push(`KW ${row.kw}: ${n.sent} gesendet${n.failed ? `, ${n.failed} fehlgeschlagen` : ""}`);
+          if (n.failed) {
+            summary.errors.push(`Newsletter KW ${row.kw}: ${n.errors.join("; ")}`);
+            await sendMail({
+              subject: `Wochenbericht KW ${row.kw}: Newsletter teilweise nicht versendet`,
+              text: `Der Bericht ist online, aber ${n.failed} von ${n.sent + n.failed} Newsletter-Mails konnten nicht versendet werden.\n\nFehler: ${n.errors.join("; ")}\n\nWer die Mail schon bekommen hat, ist gespeichert; ein erneuter Aufruf schickt nur an die übrigen.`,
+            });
+          }
+        } catch (e) {
+          summary.errors.push(`Newsletter KW ${row.kw}: ${e.message}`);
+          await sendMail({ subject: `Wochenbericht KW ${row.kw}: Newsletter nicht versendet`, text: `Der Bericht ist online, der Newsletter wurde nicht versendet.\n\nFehler: ${e.message}` });
+        }
       }
     } catch (e) {
       summary.errors.push(`KW ${r.kw}/${r.jahr}: ${e.message}`);
