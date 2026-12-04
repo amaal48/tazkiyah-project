@@ -929,3 +929,10 @@ Design B (05.10.2026, `docs/UI-DESIGN-B.md`) gilt nicht mehr.
 - Nach dem Senden: Bestätigung mit Fokus auf der Überschrift, Knöpfe „Zur Startseite“ und „Weitere Nachricht schreiben“ (E-Mail und Name bleiben stehen).
 - Eigene Domain (03.12.2026): **tazkiyah.de** bei IONOS (Mail Basic 5, Domain inklusive, 12 Monate Mindestlaufzeit), Postfach **kontakt@tazkiyah.de**. Bei Resend eingetragen (Region eu-west-1, nur Senden: DKIM `resend._domainkey`, MX/TXT `send`; Empfang aus, damit das IONOS-Postfach unberührt bleibt).
 - Absender aller Mails über neue Variable `RESEND_FROM_EMAIL` (api/contact.js, api/notify-questions.js, api/publish-weekly-report.js; ohne sie weiter onboarding@resend.dev). Eingangsbestätigung an, sobald in Vercel `CONTACT_FROM_EMAIL` gesetzt ist (beide: `Tazkiyah <kontakt@tazkiyah.de>`).
+
+## Eingangsbestätigung gestaltet (04.12.2026, Branch `bestaetigungsmail`)
+
+- `buildConfirmation()` in `src/lib/contact.js` liefert Betreff, Text- und HTML-Fassung (Tabellen-Layout mit Inline-Styles, Papierton/Grün/Gold, Logo als PNG `public/mail/logo.png`, Knopf „Zur Akademie“, Link Methodik, Hinweis keine Anlageberatung/Fatwas). Weiterhin ohne Name und Nachrichtentext des Absenders (Missbrauchsschutz); enthalten sind nur Thema, Eingangszeit und Vorgangsnummer.
+- Vorgangsnummer `TZ-XXXXXX` aus der ID (`contactReference()`), steht auch in der Benachrichtigung an uns, damit Anfrage und Bestätigung zusammenpassen.
+- Logo und Links nutzen `SITE_URL` (optional, nach Umzug auf die Domain `https://tazkiyah.de` setzen), sonst die Vercel-Produktionsadresse. Das Logo erscheint erst, wenn `public/mail/logo.png` auf Production liegt.
+- `sendResendEmail()` nimmt jetzt optional `html` an.

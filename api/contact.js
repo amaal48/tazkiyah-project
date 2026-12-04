@@ -15,6 +15,8 @@
 //   RESEND_API_KEY             — geheim, von resend.com
 //   CONTACT_NOTIFY_EMAIL       — optional, Empfänger der Benachrichtigung (sonst QUESTIONS_NOTIFY_EMAIL)
 //   RESEND_FROM_EMAIL          — optional, Absender für alle Mails (sonst onboarding@resend.dev)
+//   SITE_URL                   — optional, öffentliche Adresse für Logo und Links in der Bestätigung
+//                                (sonst Vercel-Produktionsadresse)
 //   CONTACT_FROM_EMAIL         — optional, erst nach eigener Domain bei Resend setzen; schaltet die
 //                                Eingangsbestätigung an den Absender ein (höchstens eine je Adresse und 24 h)
 //
@@ -22,9 +24,9 @@
 
 import { createClient } from "@supabase/supabase-js";
 import {
-  CONFIRMATION_SUBJECT,
-  CONFIRMATION_TEXT,
+  buildConfirmation,
   buildContactNotification,
+  contactReference,
   storedTopic,
   validateContact,
 } from "../src/lib/contact.js";
@@ -55,6 +57,14 @@ function readBody(req) {
     }
   }
   return {};
+}
+
+// Öffentliche Adresse der Website für Logo und Links in der Eingangsbestätigung
+function siteUrl() {
+  const own = (process.env.SITE_URL || "").trim();
+  if (own) return own;
+  const prod = (process.env.VERCEL_PROJECT_PRODUCTION_URL || "").trim();
+  return prod ? `https://${prod}` : "https://tazkiyah-project-kohl.vercel.app";
 }
 
 const since = (ms) => new Date(Date.now() - ms).toISOString();
@@ -119,7 +129,7 @@ export default async function handler(req, res) {
   if (!apiKey || !notifyTo) {
     log("Benachrichtigung übersprungen: RESEND_API_KEY oder CONTACT_NOTIFY_EMAIL/QUESTIONS_NOTIFY_EMAIL fehlt");
   } else {
-    const mail = buildContactNotification({ ...msg, created_at: saved.created_at });
+    const mail = buildContactNotification({ ...msg, created_at: saved.created_at, reference: contactReference(saved.id) });
     const sent = await sendResendEmail({ apiKey, from: FROM, to: notifyTo, replyTo: msg.email, subject: mail.subject, text: mail.text });
     if (!sent.ok) {
       log(`Benachrichtigung fehlgeschlagen: ${sent.error}`);
@@ -147,8 +157,7 @@ export default async function handler(req, res) {
         from: confirmFrom,
         to: msg.email,
         replyTo: confirmFrom,
-        subject: CONFIRMATION_SUBJECT,
-        text: CONFIRMATION_TEXT,
+        ...buildConfirmation({ topic: msg.topic, created_at: saved.created_at, reference: contactReference(saved.id), siteUrl: siteUrl() }),
       });
       if (!sent.ok) {
         log(`Eingangsbestätigung fehlgeschlagen: ${sent.error}`);

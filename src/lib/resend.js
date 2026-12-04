@@ -4,8 +4,9 @@
 // Gibt { ok: true } oder { ok: false, error } zurück; error enthält nur Statuscode und
 // Fehlerart von Resend, nie Empfänger, Inhalte oder den Schlüssel.
 
-export async function sendResendEmail({ apiKey, from, to, replyTo, subject, text }) {
+export async function sendResendEmail({ apiKey, from, to, replyTo, subject, text, html }) {
   const body = { from, to: [to], subject, text };
+  if (html) body.html = html;
   if (replyTo) body.reply_to = replyTo;
   let response;
   try {

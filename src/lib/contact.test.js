@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONFIRMATION_TEXT, buildContactNotification, contactPrefill, storedTopic, validateContact } from "./contact.js";
+import { buildConfirmation, buildContactNotification, contactReference, contactPrefill, storedTopic, validateContact } from "./contact.js";
 
 const ok = { email: "  Max@Example.DE ", name: " Max ", topic: "feedback", message: "  Eine Nachricht mit Inhalt.  " };
 
@@ -62,10 +62,32 @@ test("Benachrichtigung: Betreff mit Thema und Name, sonst E-Mail; Text mit allen
   assert.match(noName.text, /Name: \(nicht angegeben\)/);
 });
 
-test("Eingangsbestätigung enthält keine Platzhalter für Name oder Nachricht", () => {
-  assert.match(CONFIRMATION_TEXT, /^Hallo,\n\nvielen Dank für deine Nachricht\./);
-  assert.match(CONFIRMATION_TEXT, /Du kannst direkt auf sie antworten\.\n$/);
-  assert.doesNotMatch(CONFIRMATION_TEXT, /\$\{|Name|Nachricht:/);
+test("Vorgangsnummer: stabil, Format TZ-XXXXXX", () => {
+  assert.match(contactReference(42), /^TZ-[0-9A-Z]{6}$/);
+  assert.equal(contactReference("abc"), contactReference("abc"));
+  assert.notEqual(contactReference(1), contactReference(2));
+});
+
+test("Eingangsbestätigung: Text und HTML ohne Name oder Nachricht, mit Thema, Datum, Nummer", () => {
+  const m = buildConfirmation({ topic: "pruefung", created_at: "2026-12-04T12:05:00Z", reference: "TZ-ABC123", siteUrl: "https://tazkiyah.de/" });
+  assert.equal(m.subject, "Deine Nachricht an Tazkiyah ist angekommen");
+  assert.match(m.text, /^Hallo,\n\nvielen Dank für deine Nachricht\./);
+  assert.match(m.text, /Thema: Prüfung wünschen\nEingegangen am: 04\.12\.2026, 13:05 Uhr\nVorgangsnummer: TZ-ABC123/);
+  assert.match(m.text, /https:\/\/tazkiyah\.de\/#\/lernen/);
+  assert.match(m.text, /Du kannst direkt auf sie antworten\.\n$/);
+  assert.match(m.html, /<img src="https:\/\/tazkiyah\.de\/mail\/logo\.png"[^>]*alt="Tazkiyah"/);
+  assert.match(m.html, /TZ-ABC123/);
+  assert.doesNotMatch(m.text + m.html, /\$\{|Name:|Nachricht:|undefined/);
+});
+
+test("Eingangsbestätigung maskiert HTML", () => {
+  const m = buildConfirmation({ topic: "x", created_at: "2026-12-04T12:05:00Z", reference: "<b>", siteUrl: "https://a.de\"><script>" });
+  assert.doesNotMatch(m.html, /<b>|<script>/);
+});
+
+test("Benachrichtigung nennt die Vorgangsnummer", () => {
+  const mail = buildContactNotification({ email: "a@b.de", topic: "fehler", message: "Text der Nachricht", created_at: "2026-12-04T12:05:00Z", reference: "TZ-ABC123" });
+  assert.match(mail.text, /Vorgangsnummer: TZ-ABC123\n/);
 });
 
 test("Prüfung wünschen: eigenes Thema im Formular, gespeichert als sonstiges", () => {
