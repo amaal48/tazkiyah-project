@@ -6,24 +6,23 @@ Stand: 18.10.2026. Dieses Dokument dient als vollständiger Kontext für neue Cl
 
 ## Wochenbericht automatisch aus Notion (03.12.2026, Branch `notion-import`)
 
-Amaal prüft die Wochenberichte nicht mehr jede Woche selbst. Neuer Ablauf:
-1. **Samstag 6:54 (Berlin):** Die geplante Claude-Aufgabe „Wochenbericht Entwurf“ schreibt den Bericht, **prüft ihn selbst**
-   gegen die Quellen (Unbelegtes wird gestrichen, keine [eckigen Klammern]) und legt ihn unter „Wochenbericht – Ausarbeitung
-   (Checkliste)“ in Notion ab: oben grüner Kasten „Geprüft …“, darunter das angehakte Kästchen „Veröffentlichen“, dann
-   Prüfprotokoll, dann der Bericht. Ist die Datenlage zu dünn: gelber Kasten „Nicht geprüft“, kein Kästchen → erscheint nie.
-2. **Bis Montag 12 Uhr:** Amaal kann eine Ausgabe stoppen, indem sie den Haken „Veröffentlichen“ entfernt.
+**Entscheidung 03.12.2026 („Notion A“): Amaal gibt jede Ausgabe selbst frei. Ohne ihren Haken erscheint nichts.** Ablauf:
+1. **Samstag 6:54 (Berlin):** Die geplante Claude-Aufgabe „Wochenbericht Entwurf“ schreibt den Bericht, prüft ihn gegen die
+   Quellen und legt ihn unter „Wochenbericht – Ausarbeitung (Checkliste)“ in Notion ab: oben grüner Kasten „Geprüft …“,
+   darunter das **nicht angehakte** Kästchen „Freigabe“, dann Prüfprotokoll und Bericht. Bei dünner Datenlage gelber Kasten
+   „Nicht geprüft“, kein Kästchen.
+2. **Bis Montag 12 Uhr:** Amaal liest den Bericht und hakt „Freigabe“ an. Ohne Haken erscheint die Ausgabe nicht.
 3. **Montag 12 Uhr:** Der Cron `api/publish-weekly-report.js` liest zuerst Notion (`src/weekly/notionImport.js`,
-   Tests `notionImport.test.js`): geprüft + angehakt → Text mit `parseDraft()` aufteilen, als Entwurf anlegen bzw.
-   aktualisieren, Checkliste vollständig setzen (Schlüssel `automatisch` vermerkt die Herkunft) und freigeben; die
-   Datenbankregeln (keine Lücken, Checkliste) gelten unverändert. Haken entfernt → freigegebene Ausgabe zurück auf Entwurf.
-   Veröffentlichte/zurückgezogene Ausgaben werden nicht angefasst (Korrekturen weiter über die Prüfseite). Danach
-   veröffentlicht der Cron wie bisher. Probleme → Mail an die Redaktion.
+   Tests `notionImport.test.js`): geprüft + „Freigabe“ angehakt → Text mit `parseDraft()` aufteilen, anlegen bzw. aktualisieren,
+   Checkliste setzen (Schlüssel `automatisch` vermerkt die Herkunft) und freigeben; die Datenbankregeln gelten unverändert.
+   Haken entfernt → über Notion freigegebene Ausgabe zurück auf Entwurf; von Hand auf der Prüfseite freigegebene bleiben.
+   Veröffentlichte/zurückgezogene Ausgaben werden nicht angefasst. Probleme → Mail an die Redaktion.
+- **Sperre:** Das frühere Kästchen „Veröffentlichen“ (von der Claude-Aufgabe selbst angehakt) gilt im Code nicht als Freigabe.
 - **Einrichtung (einmalig):** Notion-Integration „Tazkiyah Website“ (nur Lesen) anlegen, Seite „Wochenbericht – Ausarbeitung
   (Checkliste)“ mit ihr teilen, Schlüssel bei Vercel als `NOTION_TOKEN` eintragen (Production), neu deployen. Ohne
   `NOTION_TOKEN` läuft alles wie vorher (Freigabe von Hand). Optional `NOTION_WOCHENBERICHT_PAGE_ID`.
 - **Test:** `/api/publish-weekly-report?dryRun=1` mit `CRON_SECRET` zeigt unter `notionImport`, was übernommen würde.
-- KW 47 und KW 48 sind am 03.12.2026 von Claude geprüft und angehakt (erscheinen beim nächsten Montagslauf, da ihre
-  Erscheinungszeit schon vorbei ist). KW 43–46 sind ungeprüft und werden nicht übernommen.
+- KW 47 und KW 48 sind geprüft und warten auf „Freigabe“. KW 43–46 sind ungeprüft und werden nicht übernommen.
 - Die Prüfseite (Redaktion) bleibt für Korrekturen, Zurückziehen und Freigabe von Hand.
 
 ---

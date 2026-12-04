@@ -6,10 +6,10 @@ import { blocksToMarkdown, importFromNotion, sourceItemText, richToMarkdown, ful
 const rt = (text, opts = {}) => ({ type: "text", plain_text: text, href: opts.href || null, annotations: { bold: !!opts.bold, italic: !!opts.italic, code: false } });
 const blk = (type, rich, extra = {}) => ({ id: `${type}-${Math.random()}`, type, has_children: !!extra.children, [type]: { rich_text: rich, ...(extra.props || {}) }, children: extra.children });
 
-function pageBlocks({ geprueft = true, haken = true, luecke = false } = {}) {
+function pageBlocks({ geprueft = true, haken = true, luecke = false, kaestchen = "Freigabe (nur Amaal hakt an)" } = {}) {
   return [
     ...(geprueft ? [blk("callout", [rt("Geprüft am 03.12.2026 (Claude), offene Stellen: 0.", { bold: true })])] : [blk("callout", [rt("Entwurf, nicht veröffentlichen.")])]),
-    blk("to_do", [rt("Veröffentlichen")], { props: { checked: haken } }),
+    blk("to_do", [rt(kaestchen)], { props: { checked: haken } }),
     blk("paragraph", [rt("Prüfprotokoll (nicht veröffentlichen):", { bold: true })]),
     blk("numbered_list_item", [rt("Korrigiert: etwas")]),
     blk("divider", []),
@@ -44,7 +44,7 @@ test("Quellenzeile: Domain-Linktexte fallen weg, erste Adresse am Ende", () => {
 test("Blöcke → Markdown: Status, Titel, Einordnung, Quellen", () => {
   const r = blocksToMarkdown(pageBlocks());
   assert.equal(r.geprueft, true);
-  assert.equal(r.veroeffentlichen, true);
+  assert.equal(r.freigabe, true);
   assert.match(r.markdown, /^# Titel der Woche$/m);
   assert.match(r.markdown, /^> \*\*Einordnung für muslimische Anleger\*\*$/m);
   assert.match(r.markdown, /^1\. Nvidia, 8-K \(23\.11\.2026\) – https:\/\/www\.sec\.gov\/a\.htm$/m);
@@ -107,10 +107,24 @@ test("Nicht geprüft: nie übernehmen", async () => {
 });
 
 test("Haken entfernt: freigegebene Ausgabe zurück auf Entwurf", async () => {
-  const repo = fakeRepo({ id: "r1", status: "freigegeben" });
+  const repo = fakeRepo({ id: "r1", status: "freigegeben", checkliste: fullChecklist() });
   const s = await importFromNotion({ notion: fakeNotion(pageBlocks({ haken: false })), repo });
   assert.deepEqual(s.gestoppt, ["KW 48/2026"]);
   assert.deepEqual(repo.calls, [["back", "r1"]]);
+});
+
+test("Altes Kästchen „Veröffentlichen“ (von Claude angehakt) ist keine Freigabe", async () => {
+  const repo = fakeRepo();
+  const s = await importFromNotion({ notion: fakeNotion(pageBlocks({ kaestchen: "Veröffentlichen (Haken entfernen, um die Ausgabe zu stoppen)" })), repo });
+  assert.equal(repo.calls.length, 0);
+  assert.equal(s.uebernommen.length, 0);
+});
+
+test("Von Hand freigegeben, in Notion nicht angehakt: bleibt freigegeben", async () => {
+  const repo = fakeRepo({ id: "r1", status: "freigegeben", checkliste: { 1: true } });
+  const s = await importFromNotion({ notion: fakeNotion(pageBlocks({ haken: false })), repo });
+  assert.equal(repo.calls.length, 0);
+  assert.deepEqual(s.gestoppt, []);
 });
 
 test("Eckige Klammern: nicht übernehmen, als Fehler melden", async () => {

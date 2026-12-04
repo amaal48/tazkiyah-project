@@ -13,7 +13,7 @@
 //   NEWSLETTER_ENABLED    — optional, Standard aus. Erst einschalten, wenn Domain, Double-Opt-in und
 //                           Datenschutzerklärung stehen; bis dahin keine Mails an Abonnenten.
 //   NOTION_TOKEN          — optional (03.12.2026): Schlüssel der Notion-Integration „Tazkiyah Website“. Ist er gesetzt,
-//                           übernimmt der Lauf vorher geprüfte und angehakte Wochenberichte aus Notion
+//                           übernimmt der Lauf vorher geprüfte und von Amaal freigegebene Wochenberichte aus Notion
 //                           (src/weekly/notionImport.js). Ohne Schlüssel läuft alles wie bisher (Freigabe von Hand).
 //   NOTION_WOCHENBERICHT_PAGE_ID — optional, Notion-Seite mit den Entwürfen (Standard: „Wochenbericht – Ausarbeitung“)
 //

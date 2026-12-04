@@ -7,8 +7,10 @@
 // Ablauf je Unterseite von „Wochenbericht – Ausarbeitung (Checkliste)“ mit „Wochenbericht KW …“ im Titel:
 //   1. Oben steht ein grüner Kasten, der mit „Geprüft“ beginnt (setzt die geplante Claude-Aufgabe nach der Prüfung).
 //      Ohne diesen Kasten wird die Seite nie übernommen.
-//   2. Darunter das Kästchen „Veröffentlichen“. Angehakt = übernehmen und freigeben. Nicht angehakt = nicht übernehmen;
-//      war die Ausgabe schon freigegeben (aber noch nicht erschienen), geht sie zurück auf „Entwurf“.
+//   2. Darunter das Kästchen „Freigabe“. Nur Amaal hakt es an (Entscheidung 03.12.2026): angehakt = übernehmen und
+//      freigeben, sonst nicht übernehmen. Das frühere Kästchen „Veröffentlichen“, das die Claude-Aufgabe selbst
+//      angehakt hat, gilt ausdrücklich NICHT als Freigabe. Wird der Haken entfernt, geht eine über Notion
+//      freigegebene (noch nicht erschienene) Ausgabe zurück auf „Entwurf“; von Hand freigegebene bleiben unberührt.
 //   3. Der Text ab dem Titel wird in Markdown umgewandelt und mit parseDraft() in die Felder aufgeteilt (wie „Entwurf
 //      einfügen“ auf der Prüfseite). [Eckige Klammern] oder fehlende Pflichtteile → nicht übernehmen, Mail an die Redaktion.
 //   4. Neue Ausgabe: als Entwurf anlegen, dann freigeben. Bestehender Entwurf oder freigegebene Ausgabe: Inhalt
@@ -75,12 +77,12 @@ export function sourceItemText(rich) {
 
 /**
  * blocks: Liste von Notion-Blöcken (mit .children bei verschachtelten Blöcken, siehe fetchBlocksDeep).
- * Gibt { markdown, geprueft, veroeffentlichen } zurück.
+ * Gibt { markdown, geprueft, freigabe } zurück.
  */
 export function blocksToMarkdown(blocks) {
   const out = [];
   let geprueft = false;
-  let veroeffentlichen = null; // null = kein Kästchen gefunden
+  let freigabe = null; // null = kein Kästchen gefunden
   let numbered = 0;
   let inQuellen = false;
 
@@ -118,7 +120,7 @@ export function blocksToMarkdown(blocks) {
         out.push("", "---", "");
         break;
       case "to_do":
-        if (/^\s*veröffentlichen\b/i.test(plain(v.rich_text))) veroeffentlichen = v.checked === true;
+        if (/^\s*freigabe\b/i.test(plain(v.rich_text))) freigabe = v.checked === true;
         break;
       case "callout": {
         const own = plain(v.rich_text);
@@ -142,7 +144,7 @@ export function blocksToMarkdown(blocks) {
     }
   }
   const markdown = out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
-  return { markdown, geprueft, veroeffentlichen: veroeffentlichen === true };
+  return { markdown, geprueft, freigabe: freigabe === true };
 }
 
 /* ---------- Notion-API ---------- */
@@ -186,7 +188,7 @@ const stable = (v) =>
 const sameContent = (row, fields) => CONTENT_FIELDS.every((f) => stable(row?.[f]) === stable(fields[f]));
 
 export function fullChecklist() {
-  const c = { automatisch: "Notion-Import nach Prüfung durch die geplante Claude-Aufgabe" };
+  const c = { automatisch: "Notion-Import: geprüft durch die Claude-Aufgabe, freigegeben über das Kästchen „Freigabe“" };
   for (const item of CHECKLIST) c[String(item.nr)] = true;
   return c;
 }
@@ -203,7 +205,7 @@ export async function importFromNotion({ notion, repo, parentId = DEFAULT_PARENT
   for (const p of pages) {
     const title = p.child_page.title;
     try {
-      const { markdown, geprueft, veroeffentlichen } = blocksToMarkdown(await notion.pageBlocks(p.id));
+      const { markdown, geprueft, freigabe } = blocksToMarkdown(await notion.pageBlocks(p.id));
       if (!geprueft) {
         summary.uebersprungen.push(`${title}: nicht geprüft`);
         continue;
@@ -216,11 +218,12 @@ export async function importFromNotion({ notion, repo, parentId = DEFAULT_PARENT
       const label = `KW ${d.kw}/${d.jahr}`;
       const row = await repo.findByWeek(d.jahr, d.kw);
 
-      if (!veroeffentlichen) {
-        if (row?.status === "freigegeben") {
+      if (!freigabe) {
+        // Nur zurücknehmen, was über Notion freigegeben wurde, nicht die Freigabe von Hand auf der Prüfseite
+        if (row?.status === "freigegeben" && row.checkliste?.automatisch) {
           if (!dryRun) await repo.backToDraft(row.id);
           summary.gestoppt.push(label);
-        } else summary.uebersprungen.push(`${label}: „Veröffentlichen“ nicht angehakt`);
+        } else summary.uebersprungen.push(`${label}: „Freigabe“ nicht angehakt`);
         continue;
       }
       if (row && (row.status === "veroeffentlicht" || row.status === "zurueckgezogen")) {
@@ -284,7 +287,7 @@ export function createImportRepo(db) {
   };
   return {
     async findByWeek(jahr, kw) {
-      const data = await one(db.from("weekly_reports").select("id,status," + CONTENT_FIELDS.join(",")).eq("jahr", jahr).eq("kw", kw).limit(1));
+      const data = await one(db.from("weekly_reports").select("id,status,checkliste," + CONTENT_FIELDS.join(",")).eq("jahr", jahr).eq("kw", kw).limit(1));
       return data?.[0] || null;
     },
     async insertDraft(fields) {
