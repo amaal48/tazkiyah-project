@@ -913,3 +913,6 @@ Design B (05.10.2026, `docs/UI-DESIGN-B.md`) gilt nicht mehr.
 - Vorgangsnummer `TZ-XXXXXX` aus der ID (`contactReference()`), steht auch in der Benachrichtigung an uns, damit Anfrage und Bestätigung zusammenpassen.
 - Logo und Links nutzen `SITE_URL` (optional, nach Umzug auf die Domain `https://tazkiyah.de` setzen), sonst die Vercel-Produktionsadresse. Das Logo erscheint erst, wenn `public/mail/logo.png` auf Production liegt.
 - `sendResendEmail()` nimmt jetzt optional `html` an.
+- Getestet 04.12.2026: gestaltete Bestätigung kommt im Posteingang an (iCloud), Logo, Thema, Eingangszeit und Vorgangsnummer korrekt; Absender Tazkiyah über tazkiyah.de, „Antwort an“ kontakt@tazkiyah.de.
+- Offen: `SITE_URL` = `https://tazkiyah.de` in Vercel setzen, sobald die Domain mit der Website verbunden ist. Verständlichere Meldung bei der Grenze „3 Nachrichten je Adresse in 24 h“ (bisher dieselbe Meldung wie bei der Gesamtgrenze). Zum Testen Gmail-Adressen mit „+“ nutzen (z. B. name+test1@gmail.com), damit die Grenze nicht greift.
+- Antworten von kontakt@tazkiyah.de aus Gmail: „Senden als“ mit smtp.ionos.de, Port 587, TLS.
