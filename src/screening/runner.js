@@ -311,7 +311,7 @@ async function runScreeningUnlocked({
   const toFetch = fetchDue.slice(0, maxTitles);
   if (fallback) summary.pricesPending = [];
   let budgetExhausted = false;
-  function useFallback(reason) {
+  function applyFallback(reason) {
     if (!budgetExhausted) {
       budgetExhausted = true;
       summary.budgetExhausted = reason;
@@ -386,14 +386,14 @@ async function runScreeningUnlocked({
     let fx = null;
     if (fxCalls) {
       if (!(await reserveCalls(1))) {
-        if (fallback) useFallback("Tagesbudget für API-Abrufe erreicht");
+        if (fallback) applyFallback("Tagesbudget für API-Abrufe erreicht");
         else stop("Tagesbudget für API-Abrufe erreicht");
       } else {
         try {
           fx = await provider.getFxToEurSeries({ days: 800 });
         } catch (err) {
           if (err?.kind === "limit") {
-            if (fallback) useFallback("Tageslimit beim Datenanbieter erreicht");
+            if (fallback) applyFallback("Tageslimit beim Datenanbieter erreicht");
             else stop("Tageslimit beim Datenanbieter erreicht");
           }
           fx = null; // EUR-Beträge bleiben dann leer, Rest läuft weiter
@@ -412,7 +412,7 @@ async function runScreeningUnlocked({
           stop("Tagesbudget für API-Abrufe erreicht");
           return;
         }
-        useFallback("Tagesbudget für API-Abrufe erreicht");
+        applyFallback("Tagesbudget für API-Abrufe erreicht");
         if (pricesPendingOf(sec) && !(only && force)) return; // hat schon SEC-Daten, wartet nur auf den Kurs
         source = fallback;
       }
@@ -426,7 +426,7 @@ async function runScreeningUnlocked({
         } catch (err) {
           // FMP meldet „Limit erreicht“: diesen und alle weiteren Titel nur mit SEC-Daten
           if (err?.kind !== "limit" || !fallback || source === fallback) throw err;
-          useFallback("Tageslimit beim Datenanbieter erreicht");
+          applyFallback("Tageslimit beim Datenanbieter erreicht");
           source = fallback;
           [profile, periods] = await fetchFrom(source);
         }

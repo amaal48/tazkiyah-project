@@ -22,7 +22,7 @@ import { routes } from "../lib/hashRoute.js";
 import StageDiagram from "./screening/StageDiagram.jsx";
 import StatusLegend from "./screening/StatusLegend.jsx";
 import { H1_STYLE, NOTICE_NO_ADVICE, shortExplanation } from "./screening/format.js";
-import { AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
+import { AKADEMIE_HAS_LESSONS, AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
 import { FEATURE_TAZKIYAH30, NO_SHARIA_ASSESSMENT_TEXT } from "../lib/features.js";
 import { neutralize } from "../lib/neutralWording.js";
 
@@ -207,9 +207,9 @@ function ParameterEntry({ id, def, showLimit }) {
         {USED_BY[id] && (
           <>
             <dt className="text-[var(--muted)]">Verwendet bei</dt>
-            <dd className="flex flex-wrap gap-x-3 gap-y-1">
+            <dd className="flex flex-wrap gap-x-4">
               {USED_BY[id].map((cid) => (
-                <a key={cid} href={routes.criterion(cid)} className="text-[var(--primary)] underline decoration-[var(--gold)]/40 underline-offset-2">
+                <a key={cid} href={routes.criterion(cid)} className="inline-flex min-h-[40px] items-center text-[var(--primary)] underline decoration-[var(--gold)]/40 underline-offset-2">
                   {nb(EXPLANATIONS[cid].name)} ({cid})
                 </a>
               ))}
@@ -329,14 +329,6 @@ export default function MethodikPage({ onBack, anchor }) {
 
       <div className="page pb-28">
         <section className="pb-12 pt-4">
-          {/* TEMPORÄR (16.10.2026): Hinweis auf den Entwurf der vereinfachten Methodik (#/methodik-2), zum Vergleich.
-              Entfernen, sobald entschieden ist, welche Fassung bleibt. */}
-          <p className="mb-5 text-[15px] text-[var(--muted)]">
-            Entwurf:{" "}
-            <a href={routes.methodik2()} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
-              vereinfachte Fassung ansehen
-            </a>
-          </p>
           <h1 className="font-display" style={H1_STYLE}>So prüft Tazkiyah</h1>
           <p className="pt-4 max-w-[68ch] text-[15px] leading-relaxed text-[var(--text-soft)]">
             {FEATURE_TAZKIYAH30
@@ -348,10 +340,16 @@ export default function MethodikPage({ onBack, anchor }) {
           {/* Archiv Tazkiyah 30 (17.10.2026): statt „Wir prüfen nur die Tazkiyah 30“ der Hinweis ohne Einschätzung */}
           {!FEATURE_TAZKIYAH30 && (
             <p className="mt-6 max-w-[68ch] border border-[var(--note-border)] bg-[var(--note-bg)] p-5 text-[15px] leading-relaxed text-[var(--text-soft)]">
-              {NO_SHARIA_ASSESSMENT_TEXT}{" "}
-              <a href={AKADEMIE_PRUEFEN_LINK} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
-                Zur Akademie
-              </a>
+              {AKADEMIE_HAS_LESSONS ? (
+                <>
+                  {NO_SHARIA_ASSESSMENT_TEXT}{" "}
+                  <a href={AKADEMIE_PRUEFEN_LINK} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">
+                    Zur Akademie
+                  </a>
+                </>
+              ) : (
+                "Tazkiyah gibt keine Sharia-Einschätzung zu einzelnen Aktien ab. Diese Seite zeigt, wie man selbst nach dem AAOIFI-Standard prüfen kann."
+              )}
             </p>
           )}
           {FEATURE_TAZKIYAH30 && (

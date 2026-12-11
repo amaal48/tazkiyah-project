@@ -12,7 +12,7 @@
 import { useMemo } from "react";
 import { routes } from "../lib/hashRoute.js";
 import { usePublishedReports } from "../lib/weeklyReportsData.js";
-import { reportSlug } from "../lib/weeklyReport.js";
+import { fmtRange, reportSlug } from "../lib/weeklyReport.js";
 import { useScreeningList } from "../lib/screeningData.js";
 import { todayIso, upcomingEvents, useCalendarList } from "../lib/calendarData.js";
 import { addDays } from "../calendar/secCalendar.js";
@@ -20,7 +20,7 @@ import { TAZKIYAH30_SIZE } from "../data/tazkiyah30.js";
 import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
 import { LegalNoticeFull } from "./screening/LegalNotice.jsx";
 import { ArchFrame, Frieze, ManuscriptFrame, OctaStarNumber, StarRule } from "./ornaments.jsx";
-import { AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
+import { AKADEMIE_HAS_LESSONS, AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
 import { SOON_KEYS } from "./Sidebar.jsx";
 import { POSTS } from "../lib/blogPosts.js";
 import { topicLabel } from "../lib/blog.js";
@@ -47,8 +47,10 @@ const WAYS = [
   {
     n: 1,
     title: "Lernen",
-    text: "Die Grundlagen, kurz erklärt – von der ersten Aktie bis zur Reinigung.",
-    link: { label: "Zur Akademie →", href: routes.lernen() },
+    text: AKADEMIE_HAS_LESSONS
+      ? "Die Grundlagen, kurz erklärt – von der ersten Aktie bis zur Reinigung."
+      : "Die Grundlagen, kurz erklärt – von der ersten Aktie bis zur Reinigung. Die ersten Lektionen erscheinen in Kürze.",
+    link: { label: AKADEMIE_HAS_LESSONS ? "Zur Akademie →" : "Lernpfad ansehen →", href: routes.lernen() },
   },
   {
     n: 2,
@@ -66,33 +68,30 @@ const WAYS = [
     text: "Wochenbericht und Kalender: was an den Märkten passiert und welche Termine anstehen.",
     link: { label: "Zum Wochenbericht →", href: routes.wochenbericht() },
     // Kalender erst, wenn er in der Seitenleiste freigeschaltet ist (SOON_KEYS in Sidebar.jsx)
-    sub: SOON_KEYS.has("kalender") ? null : { label: "Kalender", page: "calendar" },
+    sub: SOON_KEYS.has("kalender") ? null : { label: "Kalender", href: routes.page("calendar") },
   },
 ];
 
-function fmtLong(ts) {
-  return new Date(ts).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
-}
 
 /** Karte im Spitzbogen: neueste veröffentlichte Ausgabe (nur status = veroeffentlicht). */
-function WeeklyReportCard() {
+function WeeklyReportCard({ headingId = "wochenbericht" }) {
   const { loading, reports } = usePublishedReports();
   const report = reports[0] || null;
   return (
-    <section className="border-t-[3px] border-[var(--gold-line)] bg-[var(--paper)] px-[26px] py-7 text-[var(--text)]" aria-labelledby="wochenbericht">
+    <section className="border-t-[3px] border-[var(--gold-line)] bg-[var(--paper)] px-[26px] py-7 text-[var(--text)]" aria-labelledby={headingId}>
       <p className="kicker">{report ? `Wochenbericht · KW ${report.kw}` : "Wochenbericht"}</p>
       {loading ? (
         <p className="mt-3 text-[15px] text-[var(--text-soft)]">Lade …</p>
       ) : !report ? (
         <>
-          <h2 id="wochenbericht" className="font-display mt-2.5 text-[32px] font-semibold leading-[1.1] text-[var(--heading)]">
+          <h2 id={headingId} className="font-display mt-2.5 text-[32px] font-semibold leading-[1.1] text-[var(--heading)]">
             Die erste Ausgabe erscheint in Kürze.
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--text-soft)]">Das Wichtigste der Woche in drei Sätzen, jeden Montag.</p>
         </>
       ) : (
         <>
-          <h2 id="wochenbericht" className="font-display mt-2.5 text-[32px] font-semibold leading-[1.1] text-[var(--heading)]">
+          <h2 id={headingId} className="font-display mt-2.5 text-[32px] font-semibold leading-[1.1] text-[var(--heading)]">
             {report.titel}
           </h2>
           <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-[var(--text-soft)]">{report.drei_saetze}</p>
@@ -100,7 +99,7 @@ function WeeklyReportCard() {
             <a href={routes.wochenbericht(reportSlug(report))} className={"inline-flex min-h-[44px] items-center " + linkClass}>
               Zum Bericht
             </a>
-            {report.veroeffentlicht_am && <span className="text-[13px] text-[var(--muted)]">{fmtLong(report.veroeffentlicht_am)}</span>}
+            <span className="text-[13px] text-[var(--muted)]">{fmtRange(report.zeitraum_von, report.zeitraum_bis)}</span>
           </div>
         </>
       )}
@@ -211,7 +210,7 @@ function ThisWeekBox({ onGo }) {
     <ManuscriptFrame className="min-w-0 flex-[1_1_400px]" as="section" aria-labelledby="woche-titel">
       <p className="kicker">Kalender</p>
       <h2 id="woche-titel" className="font-display mt-2.5 text-[42px] leading-[1.05] text-[var(--heading)]">
-        Diese Woche
+        Nächste Termine
       </h2>
       <ul className="mt-5">
         {loading && <li className="border-b border-[var(--line)] py-3 text-[var(--text-soft)]">Lade …</li>}
@@ -243,30 +242,42 @@ export default function StartPage({ onGo }) {
     <div className="font-body">
       {/* Aufmacher */}
       <div className="page">
-        <section className="flex flex-wrap items-center gap-14 pb-20 pt-[72px] max-[640px]:gap-10 max-[640px]:pt-12">
+        <section className="flex flex-wrap items-center gap-14 pb-20 pt-[72px] max-[640px]:gap-8 max-[640px]:pb-10 max-[640px]:pt-8">
           <div className="min-w-0 flex-[3_1_520px]">
             <p className="kicker text-[15px]">Halal investieren auf Deutsch</p>
             <h1
               className="font-display text-[var(--heading)]"
-              style={{ fontSize: "clamp(48px, 8vw, 84px)", lineHeight: 0.98, fontWeight: 500, margin: "18px 0 0" }}
+              style={{ fontSize: "clamp(40px, 8vw, 84px)", lineHeight: 0.98, fontWeight: 500, margin: "18px 0 0" }}
             >
               Investieren verstehen. <span className="italic text-[var(--gold-soft)]">Schritt für Schritt.</span>
             </h1>
-            <p className="mt-[26px] max-w-[560px] text-[20px] leading-relaxed text-[var(--text-soft)]">
+            <p className="mt-[26px] max-w-[560px] text-[20px] leading-relaxed text-[var(--text-soft)] max-[640px]:mt-4 max-[640px]:text-[17px]">
               Was ist Investieren, wie geht das in Deutschland, und worauf solltest du als Muslim achten? Verständlich erklärt, sorgfältig
               belegt, unabhängig.
             </p>
-            <div className="mt-[34px] flex flex-wrap gap-3.5">
-              <a href={routes.lernen()} className="btn-primary">
-                Mit den Grundlagen starten
-              </a>
-              <a href={routes.methodik2()} className="btn-secondary">
+            <div className="mt-[34px] flex flex-wrap gap-3.5 max-[640px]:mt-6">
+              {AKADEMIE_HAS_LESSONS ? (
+                <a href={routes.lernen()} className="btn-primary">
+                  Mit den Grundlagen starten
+                </a>
+              ) : (
+                <a href={routes.wochenbericht()} className="btn-primary">
+                  Zum aktuellen Wochenbericht
+                </a>
+              )}
+              <a href={routes.methodik()} className="btn-secondary">
                 Worauf du achten solltest
               </a>
             </div>
           </div>
 
-          <div className="w-full min-w-0 flex-[2_1_340px]">
+          {/* Handy: Bericht ohne großen Bogen, damit er gleich unter dem Aufmacher sichtbar ist */}
+          <div className="w-full min-[641px]:hidden">
+            <div className="border border-[var(--gold-line)]">
+              <WeeklyReportCard headingId="wochenbericht-mobil" />
+            </div>
+          </div>
+          <div className="w-full min-w-0 flex-[2_1_340px] max-[640px]:hidden">
             <ArchFrame minHeight={520} paddingTop={200} className="mx-auto max-w-[460px]">
               <div className="px-9 pb-9 max-[640px]:px-6 max-[640px]:pb-6">
                 <WeeklyReportCard />

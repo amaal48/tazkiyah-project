@@ -22,12 +22,26 @@
 //   #/redaktion/wochenbericht/neu        intern: Entwurf einfügen
 //   #/redaktion/wochenbericht/<id>       intern: Ausgabe prüfen
 //   #/redaktion/vorschau                 intern: Handy-Vorschau im iframe der Prüfseite
+//   #/kalender, #/watchlist, #/portfolio   Seiten ohne Parameter (PAGE_PATHS)
+//   #/konto/profil, #/konto/sicherheit, #/konto/einstellungen, #/konto/datenschutz   Kontoseiten
 //   #/kontakt          Kontaktformular, optional vorausgefüllt: #/kontakt?thema=fehler&aktie=AAPL
 //   #/newsletter/bestaetigen?t=…   Newsletter-Abo bestätigen (Link aus der Bestätigungsmail)
 //   #/newsletter/abmelden?t=…      Newsletter abmelden (Link aus jeder Ausgabe)
 //   alles andere mit "#/"  Seite „nicht gefunden“ (notFound)
 
 import { useEffect, useState } from "react";
+
+/** Seiten ohne Parameter mit fester Adresse: page-Zustand → Adresse. */
+export const PAGE_PATHS = {
+  calendar: "/kalender",
+  watchlist: "/watchlist",
+  portfolio: "/portfolio",
+  profile: "/konto/profil",
+  security: "/konto/sicherheit",
+  settings: "/konto/einstellungen",
+  privacy: "/konto/datenschutz",
+};
+const PATH_PAGES = Object.fromEntries(Object.entries(PAGE_PATHS).map(([page, path]) => [path, page]));
 
 /** Liest eine Hash-Adresse. null = keine Seitenadresse (Sprungmarke). */
 export function parseHash(hash = typeof window !== "undefined" ? window.location.hash : "") {
@@ -47,6 +61,8 @@ export function parseHash(hash = typeof window !== "undefined" ? window.location
       }
     });
   if (parts.length === 0) return { name: "home" };
+  const fixed = PATH_PAGES["/" + parts.join("/").toLowerCase()];
+  if (fixed) return { name: "page", page: fixed };
   if (parts[0] === "aktie" && parts[1]) return { name: "stock", ticker: parts[1].toUpperCase() };
   if (parts[0] === "kriterium" && parts[1]) return { name: "criterion", id: parts[1].toUpperCase() };
   if (parts[0] === "methodik") return { name: "methodik" };
@@ -106,6 +122,8 @@ export const routes = {
   wochenbericht: (slug) => (slug ? `#/berichte/wochenbericht/${slug}` : "#/berichte/wochenbericht"),
   redaktion: (id) => (id ? `#/redaktion/wochenbericht/${encodeURIComponent(id)}` : "#/redaktion/wochenbericht"),
   redaktionVorschau: () => "#/redaktion/vorschau",
+  /** Seite ohne Parameter (calendar, watchlist, …), siehe PAGE_PATHS */
+  page: (page) => (PAGE_PATHS[page] ? `#${PAGE_PATHS[page]}` : null),
   blog: () => "#/berichte/blog",
   blogPost: (slug) => `#/berichte/blog/${encodeURIComponent(slug)}`,
   /** Kontaktformular; topic: Thema im Formular (z. B. "pruefung", "fehler"), ticker: Aktie für den Text */

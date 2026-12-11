@@ -165,7 +165,7 @@ export default function AkademieOverview({ focusStufe = null }) {
       <h1 className="font-display" style={{ ...H1_STYLE, fontSize: "clamp(42px, 7vw, 64px)", lineHeight: 1.02 }}>
         Akademie
       </h1>
-      <p className="mt-4 max-w-[62ch] text-[19px] leading-relaxed text-[var(--text-soft)]">[Einleitung: zwei bis drei Sätze, was die Akademie bietet und für wen sie gedacht ist.]</p>
+      <p className="mt-4 max-w-[62ch] text-[19px] leading-relaxed text-[var(--text-soft)]">Investieren von null an verstehen: was Aktien und ETFs sind, wie du in Deutschland ein Depot eröffnest und worauf du als Muslim achten solltest. In kleinen Schritten, mit Beispielen und ohne Fachchinesisch.</p>
       <p className="mt-3 flex items-center gap-2 text-[16px] font-semibold text-[var(--green-deep)]">
         <SmallStar color="var(--gold)" size={14} />
         Alle Lektionen sind kostenlos.

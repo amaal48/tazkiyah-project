@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { routes } from "../lib/hashRoute.js";
 import { CONTACT_TOPICS, MESSAGE_MAX, MESSAGE_MIN, NAME_MAX, contactPrefill, validateContact } from "../lib/contact.js";
+import { AKADEMIE_HAS_LESSONS } from "../lib/lessonFiles.js";
 
 const FAILED = "Deine Nachricht konnte nicht gesendet werden. Bitte versuch es später noch einmal.";
 const THROTTLED = "Gerade kommen sehr viele Nachrichten an. Bitte versuch es später noch einmal.";
@@ -116,9 +117,14 @@ export default function ContactPage({ onBack, onOpenPrivacy, prefillTopic = null
             </ul>
             <p className="mt-8 max-w-[48ch] border-l-2 border-[var(--gold)] pl-4 text-sm leading-relaxed text-[var(--muted)]">
               Vielleicht steht die Antwort schon in der{" "}
-              <a href={routes.methodik()} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">Methodik</a>{" "}
-              oder in der{" "}
-              <a href={routes.lernen()} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">Akademie</a>.
+              <a href={routes.methodik()} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">Methodik</a>
+              {AKADEMIE_HAS_LESSONS && (
+                <>
+                  {" "}oder in der{" "}
+                  <a href={routes.lernen()} className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]">Akademie</a>
+                </>
+              )}
+              .
             </p>
           </div>
 

@@ -84,3 +84,12 @@ test("Newsletter: Bestätigen und Abmelden mit Token", () => {
   assert.deepEqual(parseHash("#/newsletter/abmelden"), { name: "newsletter", mode: "abmelden", token: null });
   assert.deepEqual(parseHash("#/newsletter"), { name: "notFound" });
 });
+
+test("Seiten ohne Parameter haben eine feste Adresse", () => {
+  assert.deepEqual(parseHash("#/kalender"), { name: "page", page: "calendar" });
+  assert.deepEqual(parseHash("#/watchlist"), { name: "page", page: "watchlist" });
+  assert.deepEqual(parseHash("#/konto/profil"), { name: "page", page: "profile" });
+  assert.deepEqual(parseHash("#/konto"), { name: "notFound" });
+  assert.equal(routes.page("calendar"), "#/kalender");
+  assert.equal(routes.page("home"), null);
+});

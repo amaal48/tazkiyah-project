@@ -35,6 +35,7 @@ import PortfolioPage from "./components/PortfolioPage.jsx";
 import ContactPage from "./components/ContactPage.jsx";
 import NewsletterPage from "./components/NewsletterPage.jsx";
 import NotFoundPage from "./components/NotFoundPage.jsx";
+import BackToTop from "./components/BackToTop.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { SidebarDesktop } from "./components/Sidebar.jsx";
 import BasisLine from "./components/screening/BasisLine.jsx";
@@ -505,7 +506,7 @@ const FOOTER_LINK =
   "-my-3 inline-flex min-h-[44px] items-center text-[var(--footer-link)] underline decoration-[var(--footer-link)]/50 underline-offset-2 hover:decoration-[var(--footer-link)]";
 
 // Seiten, die über die Hash-Adresse geöffnet werden (siehe src/lib/hashRoute.js)
-const ROUTED_PAGES = ["tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
+const ROUTED_PAGES = ["calendar", "watchlist", "portfolio", "profile", "security", "settings", "privacy", "tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
 
 export default function TazkiyahPrototype() {
   const [page, setPage] = useState("home"); // home | tazkiyah30 | aktien | detail | criterion | methodik | portfolio | watchlist | reports | faq | sectors | …
@@ -628,6 +629,10 @@ export default function TazkiyahPrototype() {
       setNewsletterRoute({ mode: route.mode, token: route.token });
       setPage("newsletter");
       setActiveAnchor(null);
+    } else if (route.name === "page") {
+      setPage(route.page);
+      setActiveAnchor(null);
+      window.scrollTo({ top: 0 });
     } else if (route.name === "notFound") {
       setPage("notFound");
       setActiveAnchor(null);
@@ -681,6 +686,12 @@ export default function TazkiyahPrototype() {
       if (page === targetPage) window.scrollTo({ top: 0, behavior: "smooth" });
       setPage(targetPage);
       setActiveAnchor(null);
+    } else if (routes.page(targetPage)) {
+      // Seite mit fester Adresse (Kalender, Watchlist, Kontoseiten)
+      navigate(routes.page(targetPage));
+      if (page === targetPage) window.scrollTo({ top: 0, behavior: "smooth" });
+      setPage(targetPage);
+      setActiveAnchor(anchor || null);
     } else {
       // Seite ohne eigene Adresse: Adresse auf "#/" setzen, damit "Zurück" zur vorigen Adresse führt
       pushHashSilently(routes.home());
@@ -913,6 +924,7 @@ export default function TazkiyahPrototype() {
         )}
         {page === "newsletter" && <NewsletterPage key={newsletterRoute.mode + (newsletterRoute.token || "")} mode={newsletterRoute.mode} token={newsletterRoute.token} />}
         {page === "notFound" && <NotFoundPage />}
+        {page !== "redaktionVorschau" && <BackToTop />}
         </div>
 
         {/* Fußzeile über die volle Breite (nicht in der Handy-Vorschau der Redaktion) */}

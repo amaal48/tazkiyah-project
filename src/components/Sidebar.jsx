@@ -19,7 +19,7 @@ import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
 import { Frieze, RosetteOverlay, StarMark } from "./ornaments.jsx";
 
 // Noch nicht fertig: sichtbar mit „folgt bald“, nicht klickbar. Zum Freischalten den Schlüssel entfernen.
-export const SOON_KEYS = new Set(["blog", "kalender"]);
+export const SOON_KEYS = new Set(["blog"]);
 
 // Farben auf Grün (Tokens in App.jsx :root; Kontrast auf --green-deep: Hellgold 10,1 : 1, --on-green-soft 10,4 : 1)
 const GOLD_55 = "var(--gold-light-55)";
@@ -110,7 +110,7 @@ function navGroups() {
             { key: "blog", label: "Blog", page: "blog", href: routes.blog() },
           ],
         },
-        { key: "kalender", label: "Kalender", page: "calendar" },
+        { key: "kalender", label: "Kalender", page: "calendar", href: routes.page("calendar") },
         FEATURE_TAZKIYAH30 && { key: "tazkiyah30", label: "Die Tazkiyah 30", page: "tazkiyah30", href: routes.tazkiyah30() },
       ].filter(Boolean),
     },
@@ -128,7 +128,7 @@ function navGroups() {
 
 function personalItems({ isAdmin, watchCount }) {
   return [
-    { key: "watchlist", label: "Watchlist", page: "watchlist", count: watchCount },
+    { key: "watchlist", label: "Watchlist", page: "watchlist", href: routes.page("watchlist"), count: watchCount },
     isAdmin && { key: "redaktion", label: "Redaktion", page: "redaktion", href: routes.redaktion() },
   ].filter(Boolean);
 }

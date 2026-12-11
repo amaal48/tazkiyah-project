@@ -19,5 +19,10 @@ export const isOnline = (slug) => LESSON_CONTENT.has(slug);
 /** Lektion kann geöffnet werden: online, im Entwurfsmodus (VITE_AKADEMIE_ENTWURF) alle. */
 export const isOpenable = (slug) => FEATURE_AKADEMIE_ENTWURF || isOnline(slug);
 
-/** Ziel der Hinweise „… erklären wir in der Akademie“: Lektion 3.3, sobald sie online ist, sonst die Übersicht. */
-export const AKADEMIE_PRUEFEN_LINK = isOnline("3-3") ? routes.lesson("3-3") : routes.lernen();
+/** Mindestens eine Lektion ist online (sonst führen Hinweise nicht in die leere Akademie). */
+export const AKADEMIE_HAS_LESSONS = LESSON_CONTENT.size > 0;
+
+/** Ziel der Hinweise „… erklären wir in der Akademie“: Lektion 3.3, sobald sie online ist, sonst die Methodik. */
+export const AKADEMIE_PRUEFEN_LINK = isOnline("3-3") ? routes.lesson("3-3") : routes.methodik();
+/** Linktext dazu: „erklären wir in der Akademie“ bzw. „… in der Methodik“. */
+export const AKADEMIE_PRUEFEN_LABEL = isOnline("3-3") ? "Akademie" : "Methodik";
