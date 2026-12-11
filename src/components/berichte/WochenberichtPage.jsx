@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { routes } from "../../lib/hashRoute.js";
 import { NEWSLETTER_UI, newsletterRequest } from "../../lib/newsletterClient.js";
 import { usePublishedReports } from "../../lib/weeklyReportsData.js";
-import { parseReportSlug, reportMinutes, reportSlug, splitSections } from "../../lib/weeklyReport.js";
+import { fmtRange, parseReportSlug, reportMinutes, reportSlug, splitSections } from "../../lib/weeklyReport.js";
 import { GreenBand, ManuscriptFrame, StarOutline } from "../ornaments.jsx";
 import BerichteHeader from "./BerichteHeader.jsx";
 import WochenberichtArticle from "./WochenberichtArticle.jsx";
@@ -22,10 +22,6 @@ const INTRO = "Jeden Montag: was an den Märkten in der vergangenen Woche passie
 const EARLIER_LIMIT = 8;
 const linkClass = "font-semibold text-[var(--primary)] underline-offset-2 hover:text-[var(--primary-hover)] hover:underline";
 
-function fmtLong(ts) {
-  return new Date(ts).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
-}
-const issueDate = (r) => r.veroeffentlicht_am || `${r.zeitraum_bis}T12:00:00Z`;
 
 /** Abo-Feld: Formular mit Double-Opt-in, solange der Newsletter aus ist nur Optik. */
 function SubscribeBox() {
@@ -131,7 +127,7 @@ function CurrentIssue({ report }) {
       <div className="kicker flex flex-wrap justify-between gap-2">
         <span>Aktuelle Ausgabe · KW {report.kw}</span>
         <span>
-          {fmtLong(issueDate(report))} · ca. {reportMinutes(report)} Min.
+          {fmtRange(report.zeitraum_von, report.zeitraum_bis)} · ca. {reportMinutes(report)} Min.
         </span>
       </div>
       <h2 id="aktuell-titel" className="font-display text-[var(--heading)]" style={{ margin: "16px 0 0", fontSize: "clamp(36px, 5vw, 48px)", lineHeight: 1.05, fontWeight: 500 }}>
@@ -219,7 +215,7 @@ function EarlierIssues({ reports }) {
               >
                 <span className="font-display text-[24px] text-[var(--gold-soft)]">KW {r.kw}</span>
                 <span className="text-[18px]">{r.titel}</span>
-                <span className="text-[14px] text-[var(--muted)] min-[641px]:text-right">{fmtLong(issueDate(r))}</span>
+                <span className="text-[14px] text-[var(--muted)] min-[641px]:text-right">{fmtRange(r.zeitraum_von, r.zeitraum_bis)}</span>
               </a>
             </li>
           ))}
