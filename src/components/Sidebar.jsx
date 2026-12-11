@@ -420,25 +420,24 @@ function AccountArea({ session, isAdmin, watchCount, page, onGo, onNavigate, onO
       );
     }
     return (
-      <div className="px-4 pb-2 pt-4">
-        <div className="border border-[var(--gold-line)] p-[3px]">
-          <div className="border px-4 pb-2 pt-4" style={{ borderColor: GOLD_35, background: "var(--green-darker)" }}>
-            <p className="font-display text-[23px] font-semibold leading-tight text-[var(--paper)]">Dein Konto</p>
-            <p className="mt-1.5 text-[14px] leading-snug text-[var(--on-green-soft)]">Merke dir Aktien in der Watchlist und behalte Termine im Blick. Kostenlos.</p>
+      <div className="px-4 pb-3 pt-1">
+        <div className="border-t pt-3" style={{ borderColor: GOLD_35 }}>
+          <p className="text-[13px] leading-snug text-[var(--on-green-soft)]">Watchlist und Termine merken, kostenlos.</p>
+          <div className="mt-2 flex gap-2">
             <button
               type="button"
               onClick={() => openAuth("login")}
-              className="mt-3 flex h-11 w-full items-center justify-center gap-2 bg-[var(--gold-light)] text-[16px] font-bold text-[var(--green-deep)] hover:bg-[var(--paper)]"
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 bg-[var(--gold-light)] text-[15px] font-bold text-[var(--green-deep)] hover:bg-[var(--paper)]"
             >
-              <Icon name="konto" size={18} />
+              <Icon name="konto" size={16} />
               Anmelden
             </button>
             <button
               type="button"
               onClick={() => openAuth("signup")}
-              className="mt-1 inline-flex min-h-[44px] w-full items-center justify-center text-[15px] text-[var(--gold-light)] underline decoration-[var(--gold-light-55)] underline-offset-2 hover:decoration-[var(--gold-light)]"
+              className="flex h-11 flex-1 items-center justify-center border border-[var(--gold-line)] text-[15px] font-semibold text-[var(--gold-light)] hover:border-[var(--gold-light)] hover:text-[var(--paper)]"
             >
-              Neu hier? Konto erstellen
+              Registrieren
             </button>
           </div>
         </div>
