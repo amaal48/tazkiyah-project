@@ -1,120 +1,506 @@
 // src/components/CalendarPage.jsx
 //
-// Kalender (Navigation „Kalender“): Termine aller Aktien in den nächsten 30 Tagen, nach Datum. Quartalszahlen
-// (voraussichtlich / bestätigt) und Hauptversammlungen, nur aus SEC EDGAR (Tabelle company_calendar).
-// Filter „nur Tazkiyah 30“. Kein Halal-Status, keine Kurse.
-// Archiv Tazkiyah 30 (17.10.2026, VITE_FEATURE_TAZKIYAH30 aus): kein Filter und keine Markierung „Tazkiyah 30“.
+// Kalender (Entwurf „Variante B“, 12.12.2026): grünes Band mit Sternmuster und „Als Nächstes“ im Spitzbogen,
+// Filter nach Art, „Nur meine Watchlist“, Ansichten Liste / Woche / Monat, islamisches Datum, Kalenderwochen.
+// Termine: Quartalszahlen und Hauptversammlungen (SEC EDGAR, Tabelle company_calendar), Zinsentscheide Fed/EZB
+// und Börsenfeiertage (src/calendar/marketEvents.js, von Hand gepflegt), besondere islamische Tage (Browser).
+// Noch nicht: Erinnerungen und Kalender-Abo („Mein Kalender“, braucht Konto und Server).
 
 import { useMemo, useState } from "react";
 import { useScreeningList } from "../lib/screeningData.js";
 import { EARNINGS_STATUS_TEXT, todayIso, upcomingEvents, useCalendarList } from "../lib/calendarData.js";
 import { routes } from "../lib/hashRoute.js";
 import { addDays } from "../calendar/secCalendar.js";
-import { H1_STYLE, H2_STYLE } from "./screening/format.js";
-import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
+import { marketEvents } from "../calendar/marketEvents.js";
+import { hijriDay, hijriLong, hijriShort, islamicEvents, isoWeek } from "../lib/islamicDate.js";
 
-const DAYS = 30;
-const KIND_TEXT = { zahlen: "Quartalszahlen", hv: "Hauptversammlung" };
-const linkClass = "text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]";
+const LIST_DAYS = 45;
 
-// Filter bleibt für die Sitzung erhalten
-let savedOnly30 = false;
+const KINDS = {
+  zahlen: { label: "Quartalszahlen", chip: "Quartalszahlen", color: "#1F5A43", tint: "#E5ECE3", icon: "M2.5 13.5h11M4 11V7M7 11V4M10 11V8M13 11V5" },
+  hv: { label: "Hauptversammlung", chip: "Hauptversammlungen", color: "#8A6A2B", tint: "#F1E7CF", icon: "M2.5 13.5h11M3.5 6.5h9L8 3zM5 7v5M8 7v5M11 7v5" },
+  wirtschaft: { label: "Notenbank", chip: "Notenbanken", color: "#2E4A66", tint: "#E2E8EF", icon: "M8 2.5v11M2.5 8h11M4 4l8 8M12 4l-8 8" },
+  feiertag: { label: "Börsenfeiertag", chip: "Börsenfeiertage", color: "#8E2F22", tint: "#F3E2DC", icon: "M3 3l10 10M13 3L3 13" },
+  islam: { label: "Islamischer Kalender", chip: "Islamische Tage", color: "#14352A", tint: "#E7CF95", icon: "M10.5 2.5a5.5 5.5 0 1 0 3 9.8A4.5 4.5 0 1 1 10.5 2.5z" },
+};
+const KIND_ORDER = ["zahlen", "hv", "wirtschaft", "feiertag", "islam"];
 
-function dayLabel(iso) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+// Auswahl bleibt für die Sitzung erhalten
+const saved = { kinds: Object.fromEntries(KIND_ORDER.map((k) => [k, true])), onlyMine: false, view: "liste" };
+
+const noon = (iso) => new Date(`${iso}T12:00:00Z`);
+const fmt = (iso, opts) => noon(iso).toLocaleDateString("de-DE", { timeZone: "UTC", ...opts });
+const weekdayShort = (iso) => fmt(iso, { weekday: "short" }).replace(".", "");
+const dayLong = (iso) => fmt(iso, { weekday: "long", day: "numeric", month: "long" });
+const mondayOf = (iso) => addDays(iso, -((noon(iso).getUTCDay() + 6) % 7));
+const daysBetween = (a, b) => Math.round((noon(b) - noon(a)) / 86400000);
+
+function inDays(n) {
+  if (n === 0) return "heute";
+  if (n === 1) return "morgen";
+  return `in ${n} Tagen`;
 }
 
-export default function CalendarPage() {
-  const cal = useCalendarList();
-  const list = useScreeningList();
-  const [only30State, setOnly30] = useState(savedOnly30);
-  const only30 = FEATURE_TAZKIYAH30 && only30State;
-  const toggle = (v) => {
-    savedOnly30 = v;
-    setOnly30(v);
-  };
+function Mark({ kind, size = 8 }) {
+  return <span aria-hidden="true" className="inline-block flex-none" style={{ width: size, height: size, background: KINDS[kind].color }} />;
+}
 
-  const from = todayIso();
-  const to = addDays(from, DAYS);
-  const events = useMemo(() => {
-    const all = upcomingEvents(cal.rows, from, to);
-    return all
-      .map((e) => ({ ...e, sec: list.byTicker.get(e.ticker) }))
-      .filter((e) => e.sec && (!only30 || e.sec.inTazkiyah30));
-  }, [cal.rows, list.rows, only30, from, to]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const byDay = [];
-  for (const e of events) {
-    let g = byDay.find((d) => d.date === e.date);
-    if (!g) byDay.push((g = { date: e.date, items: [] }));
-    g.items.push(e);
-  }
-
-  const loading = cal.loading || list.loading;
-
+function StarPattern({ id }) {
   return (
-    <div className="font-body page pb-8 pt-14 text-left">
-      <header className="max-w-[68ch]">
-        <h1 className="font-display" style={{ ...H1_STYLE, fontSize: "clamp(40px, 6vw, 60px)", lineHeight: 1.05 }}>
-          Kalender
-        </h1>
-        <p className="mt-4 text-[19px] leading-relaxed text-[var(--muted)]">
-          Quartalszahlen und Hauptversammlungen der nächsten {DAYS} Tage. Termine für Quartalszahlen leiten wir aus dem Vorjahr ab
-          („voraussichtlich“), bis das Unternehmen sie ankündigt („bestätigt“).
-        </p>
-      </header>
+    <svg aria-hidden="true" width="100%" height="100%" className="pointer-events-none absolute inset-0" style={{ opacity: 0.14 }}>
+      <defs>
+        <pattern id={id} width="56" height="56" patternUnits="userSpaceOnUse">
+          <path d="M28 6 L33 23 L50 28 L33 33 L28 50 L23 33 L6 28 L23 23 Z" fill="none" stroke="#E7CF95" strokeWidth="1" />
+          <path d="M28 14 L38 18 L42 28 L38 38 L28 42 L18 38 L14 28 L18 18 Z" fill="none" stroke="#E7CF95" strokeWidth=".8" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
 
-      {FEATURE_TAZKIYAH30 && (
-      <div className="card mt-8 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-[15px] font-medium text-[var(--muted)]">Auswahl:</span>
-        <button type="button" className="chip" aria-pressed={!only30} onClick={() => toggle(false)}>
-          Alle Aktien
-        </button>
-        <button type="button" className="chip" aria-pressed={only30} onClick={() => toggle(true)}>
-          Nur Tazkiyah 30
-        </button>
+function ImportantBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 border border-[var(--gold-line)] bg-[#FBF3DE] px-2 text-[12px] font-bold text-[var(--gold-soft)]">
+      <svg width="11" height="11" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 L39 25 L60 32 L39 39 L32 60 L25 39 L4 32 L25 25 Z" fill="var(--gold)" />
+      </svg>
+      Bewegt den ganzen Markt
+    </span>
+  );
+}
+
+/** Eine Zeile in Liste und Monatsauswahl */
+function EventRow({ e }) {
+  const k = KINDS[e.kind];
+  const title = e.ticker ? (
+    <a href={routes.stock(e.ticker)} className="font-semibold text-[var(--text)] hover:text-[var(--primary)] hover:underline">
+      {e.title}
+    </a>
+  ) : e.url ? (
+    <a href={e.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--text)] hover:text-[var(--primary)] hover:underline">
+      {e.title}
+    </a>
+  ) : (
+    <span className="font-semibold text-[var(--text)]">{e.title}</span>
+  );
+  return (
+    <li
+      className="flex items-center gap-4 border-b border-[#EFE7D3] py-3 pl-3.5 pr-4 last:border-b-0 max-[640px]:gap-3 max-[640px]:pl-2.5 max-[640px]:pr-3"
+      style={{ borderLeft: `4px solid ${k.color}`, background: e.kind === "islam" ? "#F7EFD9" : "transparent" }}
+    >
+      <span className="w-[74px] flex-none text-[15px] font-semibold text-[var(--heading)] max-[640px]:hidden">{e.time || "ganztags"}</span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[12px] font-bold uppercase tracking-[.1em]" style={{ color: k.color }}>
+          {k.label}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] leading-snug">
+          {title}
+          {e.ticker && <span className="font-[IBM_Plex_Mono] text-[13px] text-[var(--muted)]">{e.ticker}</span>}
+          {e.important && <ImportantBadge />}
+        </div>
+        <div className="text-[14px] text-[var(--muted)]">
+          <span className="min-[641px]:hidden">{e.time ? `${e.time} Uhr · ` : ""}</span>
+          {e.sub}
+        </div>
       </div>
-      )}
+    </li>
+  );
+}
 
-      <p className="mb-4 mt-6 text-[15px] text-[var(--muted)]">{loading ? "Lade Termine…" : `${events.length} ${events.length === 1 ? "Termin" : "Termine"}`}</p>
-
-      {!loading && cal.rows.length === 0 && (
-        <div className="card text-[var(--muted)]">Folgt. Die Termine werden von der SEC abgerufen und erscheinen hier nach dem ersten Abruf.</div>
-      )}
-      {!loading && cal.rows.length > 0 && events.length === 0 && <div className="card text-center text-[var(--muted)]">Keine Termine in den nächsten {DAYS} Tagen.</div>}
-
-      <div className="space-y-8">
-        {byDay.map((d) => (
-          <section key={d.date} aria-labelledby={`tag-${d.date}`}>
-            <h2 id={`tag-${d.date}`} className="font-display" style={{ ...H2_STYLE, fontSize: "25px" }}>
-              {dayLabel(d.date)}
-            </h2>
-            <ul className="card mt-3 divide-y divide-[var(--line)] py-2">
-              {d.items.map((e) => (
-                <li key={`${e.ticker}-${e.kind}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
-                  <a href={routes.stock(e.ticker)} className="group min-w-0">
-                    <span className="font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">{e.sec.name}</span>{" "}
-                    <span className="font-[IBM_Plex_Mono] text-[13px] text-[var(--muted)]">{e.ticker}</span>
-                    {FEATURE_TAZKIYAH30 && e.sec.inTazkiyah30 && <span className="ml-2 text-sm text-[var(--gold-soft)]">Tazkiyah 30</span>}
-                  </a>
-                  <span className="text-[15px] text-[var(--text-soft)]">
-                    {KIND_TEXT[e.kind]}
-                    {e.kind === "zahlen" && <span className="text-[var(--muted)]"> · {EARNINGS_STATUS_TEXT[e.status] || "voraussichtlich"}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-
-      <p className="mt-10 max-w-[62ch] text-sm leading-relaxed text-[var(--muted)]">
-        Quelle: SEC EDGAR (US-Börsenaufsicht). Voraussichtliche Termine sind geschätzt und können abweichen. Die Inhalte dienen der
-        Information und sind keine Anlageberatung.{" "}
-        <a href={routes.aktien()} className={linkClass}>
-          Zur Aktiensuche
-        </a>
-      </p>
+function ViewTabs({ view, setView }) {
+  return (
+    <div role="tablist" aria-label="Ansicht" className="inline-flex bg-[var(--bg-deep)] p-[3px]">
+      {[
+        ["liste", "Liste"],
+        ["woche", "Woche"],
+        ["monat", "Monat"],
+      ].map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={view === k}
+          onClick={() => setView(k)}
+          className={"min-h-[40px] px-4 text-[15px] font-semibold " + (view === k ? "bg-[var(--green-deep)] text-[var(--paper)]" : "text-[var(--text-soft)] hover:text-[var(--heading)]")}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
+}
+
+function PeriodNav({ label, onPrev, onNext, onToday }) {
+  const btn = "inline-flex h-10 w-10 items-center justify-center border border-[var(--border)] text-[var(--heading)] hover:bg-[var(--bg-deep)]";
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <button type="button" onClick={onPrev} aria-label="Zurück" className={btn}>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+      </button>
+      <button type="button" onClick={onNext} aria-label="Weiter" className={btn}>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+      </button>
+      <h2 className="font-display ml-2 text-[26px] font-semibold text-[var(--heading)]">{label}</h2>
+      <button type="button" onClick={onToday} className="ml-1 min-h-[36px] border border-[var(--border)] px-3 text-[14px] text-[var(--heading)] hover:bg-[var(--bg-deep)]">
+        Heute
+      </button>
+    </div>
+  );
+}
+
+export default function CalendarPage({ watchlist = [] }) {
+  const cal = useCalendarList();
+  const list = useScreeningList();
+  const today = todayIso();
+
+  const [kinds, setKinds] = useState(saved.kinds);
+  const [onlyMine, setOnlyMine] = useState(saved.onlyMine);
+  const [view, setViewState] = useState(saved.view);
+  const [weekStart, setWeekStart] = useState(() => mondayOf(today));
+  const [monthStart, setMonthStart] = useState(() => today.slice(0, 8) + "01");
+  const [selected, setSelected] = useState(today);
+  const toggleKind = (k) => {
+    const next = { ...kinds, [k]: !kinds[k] };
+    saved.kinds = next;
+    setKinds(next);
+  };
+  const setView = (v) => {
+    saved.view = v;
+    setViewState(v);
+  };
+  const toggleMine = () => {
+    saved.onlyMine = !onlyMine;
+    setOnlyMine(!onlyMine);
+  };
+
+  // Zeitraum, der für die gewählte Ansicht gebraucht wird
+  const range = useMemo(() => {
+    if (view === "woche") return [weekStart, addDays(weekStart, 6)];
+    if (view === "monat") {
+      const first = mondayOf(monthStart);
+      return [first, addDays(first, 41)];
+    }
+    return [today, addDays(today, LIST_DAYS)];
+  }, [view, weekStart, monthStart, today]);
+
+  const watch = useMemo(() => new Set(watchlist), [watchlist]);
+  const events = useMemo(() => {
+    const [from, to] = range;
+    const company = upcomingEvents(cal.rows, from, to)
+      .map((e) => {
+        const sec = list.byTicker.get(e.ticker);
+        if (!sec) return null;
+        return {
+          ...e,
+          key: `${e.ticker}-${e.kind}`,
+          title: sec.name,
+          sub: e.kind === "zahlen" ? `Quartalszahlen, ${EARNINGS_STATUS_TEXT[e.status] || "voraussichtlich"}` : "Hauptversammlung der Aktionäre",
+          time: null,
+        };
+      })
+      .filter(Boolean)
+      .filter((e) => !onlyMine || watch.has(e.ticker));
+    const all = [...company, ...marketEvents(from, to), ...islamicEvents(from, to)].filter((e) => kinds[e.kind]);
+    const rank = { islam: 0, feiertag: 1, wirtschaft: 2, zahlen: 3, hv: 4 };
+    return all.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind] || a.title.localeCompare(b.title)));
+  }, [range, cal.rows, list.byTicker, kinds, onlyMine, watch]);
+
+  const byDate = useMemo(() => {
+    const m = new Map();
+    for (const e of events) {
+      if (!m.has(e.date)) m.set(e.date, []);
+      m.get(e.date).push(e);
+    }
+    return m;
+  }, [events]);
+
+  // „Als Nächstes“: der nächste Zinsentscheid, sonst der nächste Termin (ohne Feiertage), unabhängig von den Filtern
+  const next = useMemo(() => {
+    const pool = [...marketEvents(today, addDays(today, 60))].filter((e) => e.kind === "wirtschaft");
+    if (pool.length) return pool[0];
+    return events.find((e) => e.kind !== "feiertag" && e.date >= today) || null;
+  }, [today, events]);
+
+  const loading = cal.loading || list.loading;
+  const todayEvents = byDate.get(today) || [];
+  const dow = noon(today).getUTCDay();
+  const todayNote = todayEvents.length ? null : dow === 0 || dow === 6 ? "Wochenende, Börsen geschlossen" : "Heute keine Termine";
+
+  return (
+    <div className="font-body text-left" style={{ fontVariantNumeric: "tabular-nums" }}>
+      {/* Band */}
+      <div className="relative overflow-hidden bg-[var(--green-deep)] text-[var(--paper)]">
+        <StarPattern id="kalender-stern" />
+        <div className="page relative flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pt-12 max-[640px]:pt-8">
+          <div className="min-w-0 flex-[1_1_420px] pb-10 max-[640px]:pb-2">
+            <p className="text-[13px] font-bold uppercase tracking-[.16em] text-[var(--gold-light)]">
+              Kalender · {fmt(today, { month: "long", year: "numeric" })} · {hijriLong(today).replace(/^\d+\.\s*/, "")}
+            </p>
+            <h1 className="font-display mt-2.5 text-[var(--paper)]" style={{ fontSize: "clamp(38px, 6vw, 60px)", lineHeight: 1.02, fontWeight: 500 }}>
+              Was an der Börse <span className="italic text-[var(--gold-light)]">ansteht</span>
+            </h1>
+            <p className="mt-3 max-w-[54ch] text-[17px] leading-relaxed text-[var(--on-green-soft)]">
+              Quartalszahlen, Hauptversammlungen, Notenbanken und Börsenfeiertage, in deutscher Zeit und mit islamischem Datum.
+            </p>
+          </div>
+          {next && (
+            <div
+              className="w-[340px] max-w-full border border-b-0 border-[var(--gold-line)] bg-[var(--paper)] px-7 pb-6 pt-16 text-center text-[var(--text)] max-[640px]:w-full max-[640px]:pt-5 max-[640px]:text-left"
+              style={{ borderRadius: "170px 170px 0 0" }}
+            >
+              <p className="text-[12px] font-bold uppercase tracking-[.16em] text-[var(--gold-soft)]">Als Nächstes</p>
+              <p className="font-display mt-2 text-[30px] font-semibold leading-[1.1] text-[var(--heading)]">{next.title}</p>
+              <p className="mt-1.5 text-[15px] text-[var(--text-soft)]">
+                {dayLong(next.date)}
+                {next.time ? `, ${next.time} Uhr` : ""}
+              </p>
+              <p className="mt-3 inline-block bg-[var(--green-deep)] px-3.5 py-1 text-[14px] font-bold text-[var(--gold-light)]">{inDays(daysBetween(today, next.date))}</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <div
+        aria-hidden="true"
+        className="h-[10px] border-b border-[var(--gold-line)]"
+        style={{ background: "repeating-linear-gradient(135deg, #C9A45C 0 2px, transparent 2px 9px), #F1E7CF" }}
+      />
+
+      <div className="page pb-20 pt-6">
+        {/* Filter und Ansicht */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <div role="group" aria-label="Arten von Terminen" className="flex flex-wrap gap-2 max-[640px]:flex-nowrap max-[640px]:overflow-x-auto max-[640px]:pb-1">
+            {KIND_ORDER.map((k) => {
+              const on = kinds[k];
+              const c = KINDS[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleKind(k)}
+                  className="inline-flex min-h-[40px] flex-none items-center gap-2 border px-3.5 text-[15px] font-semibold"
+                  style={{ borderColor: on ? c.color : "var(--border)", background: on ? c.color : "transparent", color: on ? (k === "islam" ? "#E7CF95" : "#FBF8F0") : "var(--muted)" }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d={c.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {c.chip}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 font-semibold text-[var(--heading)]">
+              <input type="checkbox" checked={onlyMine} onChange={toggleMine} className="h-[17px] w-[17px] accent-[var(--green-deep)]" />
+              Nur meine Watchlist
+            </label>
+            <ViewTabs view={view} setView={setView} />
+          </div>
+        </div>
+        {onlyMine && watch.size === 0 && (
+          <p className="mt-3 text-[15px] text-[var(--muted)]">
+            Deine Watchlist ist leer. Merke dir Aktien über die <a href={routes.aktien()} className="text-[var(--primary)] underline underline-offset-2">Aktiensuche</a>.
+          </p>
+        )}
+
+        <div className="mt-6">
+          {loading && <p className="text-[var(--muted)]">Lade Termine …</p>}
+
+          {/* Liste */}
+          {!loading && view === "liste" && (
+            <div className="flex flex-col gap-3.5">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                <span className="flex-none bg-[var(--gold)] px-3 py-1 text-[13px] font-bold uppercase tracking-[.12em] text-[var(--surface)]">Heute</span>
+                <span className="font-bold text-[var(--heading)]">{dayLong(today)}</span>
+                <span className="text-[var(--gold-soft)]">{hijriLong(today)}</span>
+                <span aria-hidden="true" className="h-[2px] min-w-[40px] flex-1 bg-[var(--gold-line)]" />
+                {todayNote && <span className="text-[14px] text-[var(--muted)]">{todayNote}</span>}
+              </div>
+              {byDate.size === 0 && <p className="border border-[var(--border)] bg-[var(--surface)] p-7 text-[var(--muted)]">Keine Termine für diese Auswahl in den nächsten {LIST_DAYS} Tagen.</p>}
+              {[...byDate.entries()].map(([date, items], i, arr) => {
+                const kw = isoWeek(date);
+                const newWeek = i === 0 ? kw !== isoWeek(today) : kw !== isoWeek(arr[i - 1][0]);
+                const mon = mondayOf(date);
+                return (
+                  <div key={date} className="kalender-tag">
+                    {newWeek && (
+                      <div className="mb-3 mt-2 flex items-center gap-3">
+                        <span className="font-display text-[22px] font-semibold text-[var(--heading)]">Kalenderwoche {kw}</span>
+                        <span className="text-[14px] text-[var(--muted)] max-[640px]:hidden">
+                          {fmt(mon, { day: "numeric", month: "long" })} bis {fmt(addDays(mon, 6), { day: "numeric", month: "long" })}
+                        </span>
+                        <span aria-hidden="true" className="h-2 flex-1" style={{ background: "repeating-linear-gradient(135deg, #C9A45C 0 1.5px, transparent 1.5px 7px)" }} />
+                      </div>
+                    )}
+                    <section aria-label={dayLong(date)} className="flex items-stretch border border-[var(--border)] bg-[var(--surface)]">
+                      <div
+                        className="flex w-[112px] flex-none flex-col items-center justify-center gap-0.5 px-2 py-3.5 text-center max-[640px]:w-[68px]"
+                        style={{ background: date === today ? "var(--gold-soft)" : isoWeek(date) === isoWeek(today) ? "var(--green-deep)" : "var(--primary)" }}
+                      >
+                        <span className="text-[12px] font-bold uppercase tracking-[.12em] text-[var(--gold-light)] max-[640px]:text-[10px]">{weekdayShort(date)}</span>
+                        <span className="font-display text-[44px] font-semibold leading-none text-[var(--paper)] max-[640px]:text-[30px]">{Number(date.slice(8))}</span>
+                        <span className="text-[12px] text-[var(--on-green-soft)] max-[640px]:hidden">{fmt(date, { month: "long" })}</span>
+                        <span className="mt-1.5 border-t border-[rgba(231,207,149,.4)] pt-1.5 text-[12px] leading-tight text-[var(--gold-light)] max-[640px]:text-[10px]">{hijriShort(date)}</span>
+                      </div>
+                      <ul className="min-w-0 flex-1">
+                        {items.map((e) => (
+                          <EventRow key={e.key} e={e} />
+                        ))}
+                      </ul>
+                    </section>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Woche */}
+          {!loading && view === "woche" && (
+            <div>
+              <PeriodNav
+                label={`Kalenderwoche ${isoWeek(weekStart)} · ${fmt(weekStart, { day: "numeric", month: "short" })} bis ${fmt(addDays(weekStart, 6), { day: "numeric", month: "short", year: "numeric" })}`}
+                onPrev={() => setWeekStart(addDays(weekStart, -7))}
+                onNext={() => setWeekStart(addDays(weekStart, 7))}
+                onToday={() => setWeekStart(mondayOf(today))}
+              />
+              <div className="overflow-x-auto">
+                <div className="grid min-w-[840px] grid-cols-7 gap-1.5">
+                  {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => {
+                    const weekend = i5(d);
+                    return (
+                      <div key={d} className="min-h-[360px] border border-[var(--border)] bg-[var(--surface)]">
+                        <div
+                          className="flex flex-col items-start gap-0.5 px-2.5 py-2"
+                          style={{ background: d === today ? "var(--gold-soft)" : weekend ? "var(--bg-deep)" : "var(--green-deep)", color: weekend && d !== today ? "var(--text-soft)" : "var(--paper)" }}
+                        >
+                          <span className="text-[12px] font-bold uppercase tracking-[.1em]">{weekdayShort(d)}</span>
+                          <span className="font-display text-[30px] font-semibold leading-none">{Number(d.slice(8))}</span>
+                          <span className="text-[11px] opacity-85">{hijriShort(d)}</span>
+                        </div>
+                        <div className="p-2">
+                          {(byDate.get(d) || []).map((e) => (
+                            <a
+                              key={e.key}
+                              href={e.ticker ? routes.stock(e.ticker) : e.url || undefined}
+                              target={!e.ticker && e.url ? "_blank" : undefined}
+                              rel={!e.ticker && e.url ? "noopener noreferrer" : undefined}
+                              className="mb-1.5 block px-2 py-1.5 hover:brightness-95"
+                              style={{ borderLeft: `3px solid ${KINDS[e.kind].color}`, background: KINDS[e.kind].tint }}
+                            >
+                              <span className="block text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: KINDS[e.kind].color }}>
+                                {KINDS[e.kind].label}
+                              </span>
+                              <span className="block text-[14px] font-semibold leading-tight text-[var(--text)]">{e.title}</span>
+                              {e.time && <span className="block text-[12px] text-[var(--muted)]">{e.time} Uhr</span>}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Monat */}
+          {!loading && view === "monat" && (
+            <div>
+              <PeriodNav
+                label={fmt(monthStart, { month: "long", year: "numeric" })}
+                onPrev={() => setMonthStart(addDays(monthStart, -1).slice(0, 8) + "01")}
+                onNext={() => setMonthStart(addDays(monthStart, 32).slice(0, 8) + "01")}
+                onToday={() => {
+                  setMonthStart(today.slice(0, 8) + "01");
+                  setSelected(today);
+                }}
+              />
+              <div className="grid grid-cols-7 gap-1">
+                {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((w) => (
+                  <div key={w} className="px-2 py-1.5 text-[12px] font-bold uppercase tracking-[.12em] text-[var(--gold-soft)]">
+                    {w}
+                  </div>
+                ))}
+                {Array.from({ length: 42 }, (_, i) => addDays(mondayOf(monthStart), i)).map((d) => {
+                  const inMonth = d.slice(0, 7) === monthStart.slice(0, 7);
+                  const evs = byDate.get(d) || [];
+                  const sel = d === selected;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setSelected(d)}
+                      aria-label={`${dayLong(d)}, ${evs.length} ${evs.length === 1 ? "Termin" : "Termine"}`}
+                      aria-pressed={sel}
+                      className="block min-h-[108px] border p-1.5 text-left text-[15px] max-[640px]:min-h-[62px]"
+                      style={{
+                        borderColor: sel ? "var(--gold)" : "#E6DCC4",
+                        boxShadow: sel ? "inset 0 0 0 1px var(--gold)" : "none",
+                        background: !inMonth ? "transparent" : sel ? "#FBF3DE" : "var(--surface)",
+                        color: inMonth ? "var(--text)" : "var(--control-border)",
+                      }}
+                    >
+                      <span className="flex items-baseline justify-between">
+                        <span
+                          className="inline-flex h-[26px] min-w-[26px] items-center justify-center font-bold"
+                          style={d === today ? { background: "var(--green-deep)", color: "var(--gold-light)" } : { color: inMonth ? "var(--heading)" : undefined }}
+                        >
+                          {Number(d.slice(8))}
+                        </span>
+                        <span className="text-[11px] text-[var(--gold-soft)] max-[640px]:hidden">{hijriDay(d)}</span>
+                      </span>
+                      <span className="max-[640px]:hidden">
+                        {evs.slice(0, 2).map((e) => (
+                          <span
+                            key={e.key}
+                            className="mt-1 block overflow-hidden text-ellipsis whitespace-nowrap px-1.5 py-0.5 text-[12px] leading-tight"
+                            style={e.kind === "islam" ? { background: "var(--green-deep)", color: "var(--gold-light)" } : { borderLeft: `3px solid ${KINDS[e.kind].color}`, background: KINDS[e.kind].tint, color: "var(--text)" }}
+                          >
+                            {e.title}
+                          </span>
+                        ))}
+                        {evs.length > 2 && <span className="mt-0.5 block text-[12px] text-[var(--muted)]">+ {evs.length - 2} weitere</span>}
+                      </span>
+                      <span className="mt-1 flex flex-wrap gap-1 min-[641px]:hidden">
+                        {evs.map((e) => (
+                          <Mark key={e.key} kind={e.kind} size={7} />
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 border border-t-[3px] border-[var(--border)] border-t-[var(--green-deep)] bg-[var(--surface)] px-5 pb-2 pt-3.5">
+                <h3 className="font-display text-[24px] font-semibold text-[var(--heading)]">
+                  {dayLong(selected)} <span className="text-[17px] font-medium text-[var(--gold-soft)]">· {hijriLong(selected)}</span>
+                </h3>
+                {(byDate.get(selected) || []).length === 0 ? (
+                  <p className="pb-3 text-[var(--muted)]">Keine Termine an diesem Tag.</p>
+                ) : (
+                  <ul className="mt-2">
+                    {(byDate.get(selected) || []).map((e) => (
+                      <EventRow key={e.key} e={e} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-10 max-w-[75ch] border-t border-[var(--border)] pt-3 text-[14px] leading-relaxed text-[var(--muted)]">
+          Quellen: SEC EDGAR (Quartalszahlen und Hauptversammlungen; „voraussichtlich“ ist aus dem Vorjahr abgeleitet, bis das Unternehmen den
+          Termin bestätigt), Federal Reserve, EZB, Deutsche Börse und NYSE. Islamisches Datum nach dem Umm-al-Qura-Kalender, je nach
+          Mondsichtung kann es um einen Tag abweichen. Die Inhalte dienen der Information und sind keine Anlageberatung.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Samstag oder Sonntag */
+function i5(iso) {
+  const d = noon(iso).getUTCDay();
+  return d === 0 || d === 6;
 }

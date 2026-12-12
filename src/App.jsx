@@ -816,6 +816,8 @@ export default function TazkiyahPrototype() {
         /* Kurzes Einblenden (Akademie: Abschluss, Quiz), nicht bei reduzierter Bewegung */
         .fade-in { animation: tz-fade .35s ease-out both; }
         @keyframes tz-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        .kalender-tag { animation: tz-fade .35s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .kalender-tag { animation: none; } }
         @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
 
         /* Sprunglink „Zum Inhalt springen“: erst bei Tastaturfokus sichtbar */
@@ -899,7 +901,7 @@ export default function TazkiyahPrototype() {
             onToggleWatchlist={wl.toggle}
           />
         )}
-        {page === "calendar" && <CalendarPage />}
+        {page === "calendar" && <CalendarPage watchlist={wl.watchlist} />}
         {page === "reports" && <WochenberichtPage slug={reportSlugState} />}
         {page === "redaktion" && <RedaktionPage id={redaktionId} session={session} onOpenAuth={() => setShowAuth(true)} />}
         {page === "redaktionVorschau" && <RedaktionVorschau />}
