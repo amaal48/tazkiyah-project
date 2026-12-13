@@ -7,6 +7,7 @@
 //
 //   /                          → index.html
 //   /wochenbericht/2026-kw49   → wochenbericht/2026-kw49.html   (vercel.json: cleanUrls)
+//   alle übrigen Adressen      → app.html (allgemeiner Kopf ohne canonical)
 //
 // Wochenberichte kommen aus Supabase (nur veröffentlichte, öffentlicher Schlüssel). Ist Supabase beim Bauen
 // nicht erreichbar, fehlen nur deren Köpfe; die Seiten funktionieren trotzdem (allgemeiner Kopf).
@@ -95,6 +96,11 @@ export async function prerender({ outDir, root, siteUrl, supabaseUrl, supabaseKe
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, template.replace(MARK, () => headHtml(head, { siteUrl, image }).trimStart()));
   }
+  // Rückfall für alle übrigen Adressen (Aktienseiten, Erklärseiten …; vercel.json leitet sie auf /app):
+  // allgemeiner Kopf ohne canonical, damit Google sie nicht als Kopie der Startseite liest.
+  // Titel und canonical setzt dort die App (src/lib/seo.js, applyHead).
+  const fallback = { ...PAGES.home, path: null, canonical: false };
+  writeFileSync(join(outDir, "app.html"), template.replace(MARK, () => headHtml(fallback, { siteUrl, image }).trimStart()));
   writeFileSync(join(outDir, "sitemap.xml"), sitemapXml(heads, siteUrl));
   writeFileSync(join(outDir, "robots.txt"), robotsTxt(siteUrl, { preview }));
   log(`prerender: ${heads.length} Seiten, davon ${reports.length} Wochenberichte; Sitemap mit ${heads.filter((h) => !h.noindex).length} Adressen`);

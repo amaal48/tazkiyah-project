@@ -44,6 +44,8 @@ test("HTML-Kopf: maskiert, canonical oder noindex, Vorschaubild mit voller Adres
   const no = headHtml({ path: "/konto/profil", title: "P", noindex: true }, { siteUrl: "https://tazkiyah.de", image: null });
   assert.match(no, /name="robots" content="noindex"/);
   assert.ok(!no.includes("canonical") && !no.includes("og:image"));
+  const fb = headHtml({ path: null, title: "T", description: "D" }, { siteUrl: "https://tazkiyah.de", image: null });
+  assert.ok(!fb.includes("canonical") && !fb.includes("og:url") && !fb.includes("noindex"));
 });
 
 test("Build: Dateinamen, Sitemap ohne noindex, robots.txt (Vorschau sperrt alles)", () => {

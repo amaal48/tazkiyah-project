@@ -151,17 +151,17 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;"
 /** Die Zeilen zwischen <!-- kopf:anfang --> und <!-- kopf:ende --> in index.html. */
 export function headHtml(head, { siteUrl, image = DEFAULT_IMAGE } = {}) {
   const base = String(siteUrl || "").replace(/\/+$/, "");
-  const url = base + (head.path || "/");
+  const url = head.path ? base + head.path : null;
   const img = image ? base + image : null;
   const lines = [
     `<title>${esc(head.title)}</title>`,
     head.description && `<meta name="description" content="${esc(head.description)}" />`,
-    head.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${esc(url)}" />`,
+    head.noindex ? `<meta name="robots" content="noindex" />` : url && `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:title" content="${esc(head.title)}" />`,
     head.description && `<meta property="og:description" content="${esc(head.description)}" />`,
     `<meta property="og:type" content="${head.type || "website"}" />`,
-    `<meta property="og:url" content="${esc(url)}" />`,
+    url && `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:locale" content="de_DE" />`,
     img && `<meta property="og:image" content="${esc(img)}" />`,
     img && `<meta property="og:image:width" content="1200" />`,
