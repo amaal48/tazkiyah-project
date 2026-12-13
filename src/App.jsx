@@ -643,7 +643,19 @@ export default function TazkiyahPrototype() {
 
   // Titel im Browser-Tab, Beschreibung und Vorschau-Angaben (src/lib/seo.js).
   // Seiten ohne eigene Adresse (page-Zustand, Adresse "/") bekommen nur ihren Titel und kein canonical.
+  const firstHeadRef = React.useRef(true);
   useEffect(() => {
+    // Beim ersten Laden steht ein fertiger Kopf aus dem Build in der Seite (scripts/prerender.mjs), z. B. der
+    // echte Titel eines Wochenberichts: den nicht durch den allgemeinen ersetzen.
+    if (firstHeadRef.current) {
+      firstHeadRef.current = false;
+      const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href");
+      try {
+        if (canonical && new URL(canonical).pathname === window.location.pathname) return;
+      } catch {
+        // ungültige Adresse: Kopf neu setzen
+      }
+    }
     const own = route.name !== "home" || page === "home";
     applyHead(own ? headFor(route, { page, ticker: selectedTicker }) : { title: pageTitle(page, { ticker: selectedTicker, lessonSlug }), noindex: true });
   }, [route, page, selectedTicker, lessonSlug]);
