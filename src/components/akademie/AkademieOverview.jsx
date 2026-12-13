@@ -1,7 +1,7 @@
 // src/components/akademie/AkademieOverview.jsx
 //
 // Übersicht der Akademie (#/lernen) nach dem Entwurf „Akademie – Entwurf“ (Claude Design, 18.10.2026):
-// H1, Einleitung (Platzhalter), „Alle Lektionen sind kostenlos.“; Karte „Weiter, wo du warst“ (nur mit Fortschritt
+// H1, Einleitung, „Alle Lektionen sind kostenlos.“; Karte „Weiter, wo du warst“ (nur mit Fortschritt
 // im Browser); Kasten „Wo stehst du?“; drei Kacheln zu den Stufen; je Stufe die Lektionen als Karten.
 // Handy (< 640 px): statt Kacheln und Karten Reiter je Stufe (role="tablist") und Zeilen.
 // focusStufe (aus #/lernen?stufe=n): springt zur Stufe und wählt den Reiter.
