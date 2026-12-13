@@ -1,7 +1,7 @@
 ---
 # Vorlage für Blogbeiträge. Dateien, die mit „_“ beginnen, erscheinen nicht auf der Website.
 # Neuer Beitrag: Datei kopieren, umbenennen in <slug>.md (Kleinbuchstaben, Bindestriche, z. B. gibt-es-eine-ki-blase.md).
-# Der Dateiname ist die Adresse: #/berichte/blog/gibt-es-eine-ki-blase
+# Der Dateiname ist die Adresse: /blog/gibt-es-eine-ki-blase
 titel: Titel des Beitrags
 untertitel: Eine Frage oder ein Satz, der neugierig macht.
 datum: 2026-10-20
@@ -21,12 +21,12 @@ Zweiter Absatz: worum es geht und was man am Ende verstanden hat.
 
 ## Zwischenüberschrift
 
-Absatz mit Quellenverweis.[^1] Der Verweis springt zur ersten Quelle in der Liste oben. **Fett** und *kursiv* gehen auch, Links so: [Lernpfad](#/lernen).
+Absatz mit Quellenverweis.[^1] Der Verweis springt zur ersten Quelle in der Liste oben. **Fett** und *kursiv* gehen auch, Links so: [Lernpfad](/lernen).
 
 :::kurz Spekulationsblase
 Zwei bis drei Sätze, die den Begriff einfach erklären.
 
-[Mehr dazu im Lernpfad](#/lernen)
+[Mehr dazu im Lernpfad](/lernen)
 :::
 
 > Ein zentraler Gedanke aus dem Text, als hervorgehobenes Zitat.

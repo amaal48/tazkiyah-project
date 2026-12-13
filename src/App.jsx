@@ -25,6 +25,7 @@ import { fetchIsAdmin } from "./lib/weeklyReportsData.js";
 import { FEATURE_TAZKIYAH30 } from "./lib/features.js";
 import { GLOSSAR as glossarAZ, glossarId } from "./data/glossar.js";
 import { navigate, pushSilently, replaceRoute, routes, useRoute } from "./lib/route.js";
+import { applyHead, headFor } from "./lib/seo.js";
 import { useScreeningList } from "./lib/screeningData";
 import { ScreeningRow } from "./components/screening/ScreeningList.jsx";
 import Tazkiyah30Page from "./components/screening/Tazkiyah30Page.jsx";
@@ -640,10 +641,12 @@ export default function TazkiyahPrototype() {
     }
   }, [route]);
 
-  // Titel im Browser-Tab
+  // Titel im Browser-Tab, Beschreibung und Vorschau-Angaben (src/lib/seo.js).
+  // Seiten ohne eigene Adresse (page-Zustand, Adresse "/") bekommen nur ihren Titel und kein canonical.
   useEffect(() => {
-    document.title = pageTitle(page, { ticker: selectedTicker, lessonSlug });
-  }, [page, selectedTicker, lessonSlug]);
+    const own = route.name !== "home" || page === "home";
+    applyHead(own ? headFor(route, { page, ticker: selectedTicker }) : { title: pageTitle(page, { ticker: selectedTicker, lessonSlug }), noindex: true });
+  }, [route, page, selectedTicker, lessonSlug]);
 
   // Nach einem Seitenwechsel den Fokus an den Inhalt geben (Tastatur, Screenreader).
   // Nur wenn vorher etwas außerhalb des Inhalts den Fokus hatte (z. B. ein Punkt der Seitenleiste):

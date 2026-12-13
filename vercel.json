@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/berichte/wochenbericht/:slug",
@@ -34,7 +35,7 @@
   "rewrites": [
     {
       "source": "/((?!api/|assets/).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "crons": [

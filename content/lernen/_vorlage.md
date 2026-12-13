@@ -17,7 +17,7 @@ Zwei bis drei Sätze: Worum geht es, und was weiß man am Ende? Ein Begriff aus 
 
 ## Erklärung
 
-Erster Absatz der Erklärung. **Fett** und *kursiv* gehen, Links so: [Methodik](#/methodik) oder [Quelle](https://www.beispiel.de). Ein Quellenverweis springt zur Liste unten.[^1]
+Erster Absatz der Erklärung. **Fett** und *kursiv* gehen, Links so: [Methodik](/methodik) oder [Quelle](https://www.beispiel.de). Ein Quellenverweis springt zur Liste unten.[^1]
 
 ### Zwischenüberschrift
 
