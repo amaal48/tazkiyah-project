@@ -56,6 +56,12 @@ export const PAGES = {
     title: t("Blog"),
     description: "Hintergründe zu Märkten, Unternehmen und Investieren mit islamischen Werten, verständlich erklärt und mit Quellen.",
   },
+  ueber: {
+    path: routes.ueber(),
+    title: t("Über Tazkiyah: warum es diese Seite gibt"),
+    description:
+      "Warum es Tazkiyah gibt, wofür die Seite steht und was sie bewusst nicht tut: Investieren verstehen, auf Deutsch, mit islamischen Werten und mit Quellen.",
+  },
   kontakt: {
     path: routes.kontakt(),
     title: t("Kontakt"),

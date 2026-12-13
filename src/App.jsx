@@ -36,6 +36,7 @@ import PortfolioPage from "./components/PortfolioPage.jsx";
 import ContactPage from "./components/ContactPage.jsx";
 import NewsletterPage from "./components/NewsletterPage.jsx";
 import NotFoundPage from "./components/NotFoundPage.jsx";
+import UeberPage from "./components/UeberPage.jsx";
 import BackToTop from "./components/BackToTop.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { SidebarDesktop } from "./components/Sidebar.jsx";
@@ -465,6 +466,7 @@ const PAGE_TITLES = {
   redaktion: "Redaktion",
   redaktionVorschau: "Vorschau",
   kontakt: "Kontakt",
+  ueber: "Über Tazkiyah",
   newsletter: "Wochenbericht per Mail",
   watchlist: "Watchlist",
   calendar: "Kalender",
@@ -507,7 +509,7 @@ const FOOTER_LINK =
   "-my-3 inline-flex min-h-[44px] items-center text-[var(--footer-link)] underline decoration-[var(--footer-link)]/50 underline-offset-2 hover:decoration-[var(--footer-link)]";
 
 // Seiten, die über ihre Adresse geöffnet werden (siehe src/lib/route.js)
-const ROUTED_PAGES = ["calendar", "watchlist", "portfolio", "profile", "security", "settings", "privacy", "tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
+const ROUTED_PAGES = ["calendar", "watchlist", "portfolio", "profile", "security", "settings", "privacy", "tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "ueber", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
 
 export default function TazkiyahPrototype() {
   const [page, setPage] = useState("home"); // home | tazkiyah30 | aktien | detail | criterion | methodik | portfolio | watchlist | reports | faq | sectors | …
@@ -615,6 +617,10 @@ export default function TazkiyahPrototype() {
       setBlogSlug(route.slug || null);
       setPage(route.name);
       setActiveAnchor(null);
+    } else if (route.name === "ueber") {
+      setPage("ueber");
+      setActiveAnchor(null);
+      window.scrollTo({ top: 0 });
     } else if (route.name === "kontakt") {
       setContactPrefill({ topic: route.topic || null, ticker: route.ticker || null });
       setPage("kontakt");
@@ -942,6 +948,7 @@ export default function TazkiyahPrototype() {
         )}
         {page === "newsletter" && <NewsletterPage key={newsletterRoute.mode + (newsletterRoute.token || "")} mode={newsletterRoute.mode} token={newsletterRoute.token} />}
         {page === "notFound" && <NotFoundPage />}
+        {page === "ueber" && <UeberPage />}
         {page !== "redaktionVorschau" && <BackToTop />}
         </div>
 
@@ -959,6 +966,9 @@ export default function TazkiyahPrototype() {
               <BasisLine variant="footer" />
             </div>
             <nav aria-label="Fußzeile" className="mt-3 flex flex-wrap gap-x-6 text-sm">
+              <a href={routes.ueber()} className={FOOTER_LINK}>
+                Über Tazkiyah
+              </a>
               <a href={routes.methodik()} className={FOOTER_LINK}>
                 Methodik
               </a>

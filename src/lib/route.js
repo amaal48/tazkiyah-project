@@ -20,6 +20,7 @@
 //   /berichte, /berichte/wochenbericht/…, /berichte/blog/…   alte Adressen, leiten weiter
 //   /redaktion/wochenbericht(/neu|/<id>), /redaktion/vorschau   intern (nur Admin)
 //   /kalender, /watchlist, /portfolio, /konto/…                 Seiten ohne Parameter (PAGE_PATHS)
+//   /ueber             Über Tazkiyah
 //   /kontakt           Kontaktformular, optional /kontakt?thema=fehler&aktie=AAPL
 //   /newsletter/bestaetigen?t=…, /newsletter/abmelden?t=…      Links aus den Newsletter-Mails
 //   alles andere       Seite „nicht gefunden“
@@ -92,6 +93,8 @@ export function parseRoute(url = typeof window !== "undefined" ? window.location
       return { name: "methodik" };
     case "methodik-2":
       return { name: "methodik2" };
+    case "ueber":
+      return { name: "ueber" };
     case "lernen": {
       if (parts[1]) {
         const l = lessonByPfad(parts[1]);
@@ -153,6 +156,7 @@ export const routes = {
   criterion: (id) => `/kriterium/${String(id).toLowerCase()}`,
   methodik: () => "/methodik",
   methodik2: () => "/methodik-2",
+  ueber: () => "/ueber",
   lernen: ({ stufe, glossar } = {}) => withQuery("/lernen", { stufe, glossar }),
   /** Lektion über ihren internen slug ("3-6") oder ihren pfad; Adresse immer mit dem sprechenden Namen. */
   lesson: (slug) => `/lernen/${encodeURIComponent((lessonBySlug(slug) || lessonByPfad(slug))?.pfad || slug)}`,

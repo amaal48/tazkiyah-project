@@ -41,6 +41,7 @@ const ICON_PATHS = {
   akademie: "M10 5.5C8 4 5.5 3.5 3 4v11.5c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5V4c-2.5-.5-5 0-7 1.5zM10 5.5V17",
   methodik: "M10 3v14M4 6h12M4 6l-2 5h4zM16 6l-2 5h4zM6.5 17h7",
   kontakt: "M3 5h14v10H3zM3 5l7 6 7-6",
+  ueber: "M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM10 9v5M10 6v.5",
   watchlist: "M5.5 3h9v14l-4.5-3.5L5.5 17z",
   konto: "M10 3.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM3.5 17c.8-3 3.3-4.6 6.5-4.6s5.7 1.6 6.5 4.6",
   redaktion: "M3 17h14M5 14l9-9 2 2-9 9H5z",
@@ -86,6 +87,7 @@ const ACTIVE_PAGES = {
   akademie: ["faq", "lesson"],
   methodik: ["methodik", "methodik2", "criterion"],
   kontakt: ["kontakt"],
+  ueber: ["ueber"],
   watchlist: ["watchlist"],
   konto: ["profile", "settings", "security", "privacy"],
   redaktion: ["redaktion"],
@@ -120,6 +122,7 @@ function navGroups() {
       items: [
         { key: "akademie", label: "Akademie", page: "faq", href: routes.lernen() },
         { key: "methodik", label: "Methodik", page: "methodik", href: routes.methodik() },
+        { key: "ueber", label: "Über Tazkiyah", page: "ueber", href: routes.ueber() },
         { key: "kontakt", label: "Kontakt", page: "kontakt", href: routes.kontakt() },
       ],
     },

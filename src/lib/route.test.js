@@ -65,6 +65,7 @@ test("Detailseite, Erklärseite, Methodik", () => {
   assert.deepEqual(parseRoute(routes.criterion("B1")), { name: "criterion", id: "B1" });
   assert.deepEqual(parseRoute(routes.methodik()), { name: "methodik" });
   assert.deepEqual(parseRoute(routes.methodik2()), { name: "methodik2" });
+  assert.deepEqual(parseRoute("/ueber"), { name: "ueber" });
 });
 
 test("Startseite und unbekannte Adressen", () => {
