@@ -4,8 +4,15 @@
 // Gibt { ok: true } oder { ok: false, error } zurück; error enthält nur Statuscode und
 // Fehlerart von Resend, nie Empfänger, Inhalte oder den Schlüssel.
 
+/** Empfänger: eine Adresse, mehrere durch Komma getrennt ("a@x.de, b@y.de") oder ein Array. */
+export function recipients(to) {
+  return (Array.isArray(to) ? to : String(to || "").split(","))
+    .map((a) => String(a).trim())
+    .filter(Boolean);
+}
+
 export async function sendResendEmail({ apiKey, from, to, replyTo, subject, text, html, headers }) {
-  const body = { from, to: [to], subject, text };
+  const body = { from, to: recipients(to), subject, text };
   if (html) body.html = html;
   if (headers) body.headers = headers;
   if (replyTo) body.reply_to = replyTo;

@@ -97,3 +97,11 @@ test("Prüfung wünschen: eigenes Thema im Formular, gespeichert als sonstiges",
   const mail = buildContactNotification({ email: "a@b.de", name: "", topic: "pruefung", message: "Prüfung gewünscht: AAPL", created_at: "2026-12-03T10:00:00Z" });
   assert.equal(mail.subject, "Kontakt (Prüfung wünschen): a@b.de");
 });
+
+test("Benachrichtigung an mehrere Empfänger (durch Komma getrennt)", async () => {
+  const { recipients } = await import("./resend.js");
+  assert.deepEqual(recipients("kontakt@tazkiyah.de, tazkiyahinvest@gmail.com"), ["kontakt@tazkiyah.de", "tazkiyahinvest@gmail.com"]);
+  assert.deepEqual(recipients("a@b.de"), ["a@b.de"]);
+  assert.deepEqual(recipients(["a@b.de"]), ["a@b.de"]);
+  assert.deepEqual(recipients(""), []);
+});

@@ -13,7 +13,7 @@
 //   VITE_SUPABASE_URL          — vorhanden
 //   SUPABASE_SERVICE_ROLE_KEY  — vorhanden (geheim, nur serverseitig)
 //   RESEND_API_KEY             — geheim, von resend.com
-//   CONTACT_NOTIFY_EMAIL       — optional, Empfänger der Benachrichtigung (sonst QUESTIONS_NOTIFY_EMAIL)
+//   CONTACT_NOTIFY_EMAIL       — optional, Empfänger der Benachrichtigung, mehrere mit Komma (sonst QUESTIONS_NOTIFY_EMAIL)
 //   RESEND_FROM_EMAIL          — optional, Absender für alle Mails (sonst onboarding@resend.dev)
 //   SITE_URL                   — optional, öffentliche Adresse für Logo und Links in der Bestätigung
 //                                (sonst Vercel-Produktionsadresse)
