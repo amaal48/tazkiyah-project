@@ -68,7 +68,7 @@ export function sitemapXml(heads, siteUrl) {
 }
 
 export function robotsTxt(siteUrl, { preview = false } = {}) {
-  if (preview) return "# Vorschau: nicht für Suchmaschinen\nUser-agent: *\nDisallow: /\n";
+  if (preview) return "# Vorschau oder noch nicht geöffnet: nicht für Suchmaschinen\nUser-agent: *\nDisallow: /\n";
   return [
     "User-agent: *",
     "Disallow: /api/",
@@ -84,13 +84,14 @@ export function robotsTxt(siteUrl, { preview = false } = {}) {
 /** Pfad → Datei im Build-Ordner. */
 export const fileFor = (path) => (path === "/" ? "index.html" : `${path.replace(/^\//, "")}.html`);
 
-export async function prerender({ outDir, root, siteUrl, supabaseUrl, supabaseKey, preview = false, log = console.log }) {
+export async function prerender({ outDir, root, siteUrl, supabaseUrl, supabaseKey, preview = false, closed = false, log = console.log }) {
   const template = readFileSync(join(outDir, "index.html"), "utf8");
   if (!MARK.test(template)) throw new Error("index.html: Markierung <!-- kopf:anfang --> … <!-- kopf:ende --> fehlt");
   const { reports, warning } = await fetchReports({ supabaseUrl, supabaseKey });
   if (warning) log(`prerender: Wochenberichte ohne eigenen Kopf (${warning})`);
   const image = existsSync(join(outDir, DEFAULT_IMAGE.replace(/^\//, ""))) ? DEFAULT_IMAGE : null;
-  const heads = collectHeads({ root, reports });
+  // „Bald da“-Modus: alle Seiten noindex, leere Sitemap, robots.txt sperrt alles
+  const heads = collectHeads({ root, reports }).map((h) => (closed ? { ...h, noindex: true } : h));
   for (const head of heads) {
     const file = join(outDir, fileFor(head.path));
     mkdirSync(dirname(file), { recursive: true });
@@ -99,10 +100,10 @@ export async function prerender({ outDir, root, siteUrl, supabaseUrl, supabaseKe
   // Rückfall für alle übrigen Adressen (Aktienseiten, Erklärseiten …; vercel.json leitet sie auf /app):
   // allgemeiner Kopf ohne canonical, damit Google sie nicht als Kopie der Startseite liest.
   // Titel und canonical setzt dort die App (src/lib/seo.js, applyHead).
-  const fallback = { ...PAGES.home, path: null, canonical: false };
+  const fallback = { ...PAGES.home, path: null, noindex: closed };
   writeFileSync(join(outDir, "app.html"), template.replace(MARK, () => headHtml(fallback, { siteUrl, image }).trimStart()));
   writeFileSync(join(outDir, "sitemap.xml"), sitemapXml(heads, siteUrl));
-  writeFileSync(join(outDir, "robots.txt"), robotsTxt(siteUrl, { preview }));
+  writeFileSync(join(outDir, "robots.txt"), robotsTxt(siteUrl, { preview: preview || closed }));
   log(`prerender: ${heads.length} Seiten, davon ${reports.length} Wochenberichte; Sitemap mit ${heads.filter((h) => !h.noindex).length} Adressen`);
   return heads;
 }

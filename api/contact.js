@@ -70,6 +70,10 @@ function siteUrl() {
 const since = (ms) => new Date(Date.now() - ms).toISOString();
 
 export default async function handler(req, res) {
+  // „Bald da“-Modus (VITE_WARTUNG=true): keine Nachrichten annehmen, solange Impressum und Datenschutz fehlen
+  if (String(process.env.VITE_WARTUNG || "").trim() === "true") {
+    return res.status(503).json({ error: "Das Kontaktformular ist vorübergehend geschlossen." });
+  }
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Nur POST erlaubt." });

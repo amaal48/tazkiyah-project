@@ -14,10 +14,14 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './index.css'
 import App from './App.jsx'
+import Wartung from './components/Wartung.jsx'
+
+// „Bald da“-Seite, solange VITE_WARTUNG=true (nur Production); Redaktion bleibt erreichbar
+const WARTUNG = import.meta.env.VITE_WARTUNG === 'true' && !window.location.pathname.startsWith('/redaktion')
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {WARTUNG ? <Wartung /> : <App />}
   </StrictMode>,
 )
 

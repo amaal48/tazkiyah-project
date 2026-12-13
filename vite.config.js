@@ -23,6 +23,7 @@ function prerenderPlugin(mode) {
         supabaseUrl: env.VITE_SUPABASE_URL,
         supabaseKey: env.VITE_SUPABASE_ANON_KEY,
         preview: env.VERCEL_ENV === 'preview',
+        closed: String(env.VITE_WARTUNG || '').trim() === 'true',
       })
     },
   }
