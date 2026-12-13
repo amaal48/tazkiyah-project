@@ -7,6 +7,8 @@
 //   - Aktive Sitzungen/Geräte
 //   - Zwei-Faktor-Authentifizierung (2FA/TOTP)
 
+import PasswordHints from "./PasswordHints.jsx";
+import { passwordError } from "../lib/password.js";
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { Toast } from "./Toast";
@@ -17,27 +19,19 @@ const inputClass =
   "field w-full";
 const labelClass = "mb-1 block text-sm text-[var(--muted)]";
 
-function passwordStrength(pw) {
-  if (!pw) return { label: "", color: "" };
-  if (pw.length < 6) return { label: "Zu kurz", color: "text-[var(--red-soft)]" };
-  if (pw.length < 10) return { label: "Mittel", color: "text-[var(--amber-soft)]" };
-  return { label: "Stark", color: "text-[var(--emerald-soft)]" };
-}
-
 function PasswordCard({ onToast }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const strength = passwordStrength(newPassword);
-
   async function handleSave(e) {
     e.preventDefault();
     setError(null);
 
-    if (newPassword.length < 6) {
-      setError("Das Passwort muss mindestens 6 Zeichen lang sein.");
+    const pwError = passwordError(newPassword);
+    if (pwError) {
+      setError(pwError);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -65,18 +59,19 @@ function PasswordCard({ onToast }) {
 
       <form onSubmit={handleSave} className="space-y-4">
         <div>
-          <label className={labelClass}>Neues Passwort</label>
+          <label htmlFor="neues-pw" className={labelClass}>Neues Passwort</label>
           <input
+            id="neues-pw"
             type="password"
             required
-            minLength={6}
+            minLength={10}
+            autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            aria-describedby="neues-pw-hilfe"
             className={inputClass}
           />
-          {newPassword && (
-            <p className={"mt-1 text-sm " + strength.color}>Passwortstärke: {strength.label}</p>
-          )}
+          <PasswordHints password={newPassword} id="neues-pw-hilfe" />
         </div>
 
         <div>
@@ -84,7 +79,8 @@ function PasswordCard({ onToast }) {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={10}
+            autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             className={inputClass}

@@ -3,10 +3,8 @@
 // Unterseite "Datenschutz" im Kontobereich. Umgesetzt: Datenexport (JSON mit
 // allen Daten, CSV nur für die Watchlist da tabellarisch am sinnvollsten).
 //
-// "Konto löschen" ist bewusst nur als Platzhalter vorhanden — das braucht
-// eine serverlose Funktion mit dem Supabase Service-Role-Key (nie im
-// Frontend!), ähnlich wie api/run-screening.js. Kein Nutzer kann sich über
-// den normalen Client selbst löschen.
+// "Konto löschen" (13.12.2026): Bestätigung durch Eintippen von „LÖSCHEN“, die eigentliche Löschung
+// macht api/delete-account.js mit dem Service-Role-Key (nie im Frontend).
 
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
@@ -119,15 +117,72 @@ function DataExportCard({ session, onToast }) {
   );
 }
 
-function DangerZoneCard() {
+const CONFIRM_WORD = "LÖSCHEN";
+
+/** Konto löschen: Bestätigung durch Eintippen, dann api/delete-account.js. */
+function DangerZoneCard({ session, onDeleted }) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const ready = confirm.trim() === CONFIRM_WORD;
+
+  async function handleDelete(e) {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/delete-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ confirm: confirm.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Das Konto konnte gerade nicht gelöscht werden.");
+      await supabase.auth.signOut().catch(() => {});
+      onDeleted?.();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="border border-[var(--red)]/40 bg-[var(--surface)] p-6">
-      <h2 className="font-display mb-2 text-[24px] text-[var(--red-soft)]">Gefahrenzone</h2>
-      <p className="text-sm text-[var(--faint)]">
-        Konto löschen ist noch nicht verfügbar — das braucht eine serverlose Funktion mit erhöhten
-        Rechten, die aus Sicherheitsgründen nicht direkt im Frontend laufen darf. Folgt in einem
-        späteren Ausbauschritt.
+      <h2 className="font-display mb-2 text-[24px] text-[var(--red-soft)]">Konto löschen</h2>
+      <p className="text-[15px] leading-relaxed text-[var(--text-soft)]">
+        Dein Konto, dein Profil und deine Watchlist werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.
+        Lade vorher gern deine Daten herunter. Ein Newsletter-Abo kündigst du über den Link in jeder Ausgabe.
       </p>
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="mt-4 inline-flex min-h-[44px] items-center border border-[var(--red-soft)] px-4 font-semibold text-[var(--red-soft)] hover:bg-[var(--bad-bg)]">
+          Konto löschen …
+        </button>
+      ) : (
+        <form onSubmit={handleDelete} className="mt-4">
+          <label htmlFor="konto-loeschen" className="block text-[15px] font-semibold text-[var(--text)]">
+            Zur Bestätigung „{CONFIRM_WORD}“ eingeben
+          </label>
+          <input
+            id="konto-loeschen"
+            type="text"
+            autoComplete="off"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            className="field mt-1.5 w-full max-w-[280px]"
+          />
+          {error && <p role="alert" className="mt-2 text-sm text-[var(--red-soft)]">{error}</p>}
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="submit" disabled={!ready || busy} className="inline-flex min-h-[44px] items-center bg-[var(--red-soft)] px-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+              {busy ? "Wird gelöscht …" : "Konto endgültig löschen"}
+            </button>
+            <button type="button" onClick={() => { setOpen(false); setConfirm(""); setError(null); }} className="btn-secondary">
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
@@ -154,7 +209,7 @@ export function PrivacyPage({ session, onGo }) {
 
       <div className="space-y-6">
         <DataExportCard session={session} onToast={showToast} />
-        <DangerZoneCard />
+        <DangerZoneCard session={session} onDeleted={() => onGo?.("home")} />
       </div>
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />

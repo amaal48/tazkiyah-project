@@ -5,6 +5,8 @@
 // Event, siehe App.jsx). Zeigt ein einfaches Formular zum Setzen eines
 // neuen Passworts.
 
+import PasswordHints from "./PasswordHints.jsx";
+import { passwordError } from "../lib/password.js";
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { ManuscriptFrame, StarMark } from "./ornaments.jsx";
@@ -19,8 +21,9 @@ export function ResetPasswordPanel({ onDone }) {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
-      setError("Das Passwort muss mindestens 6 Zeichen lang sein.");
+    const pwError = passwordError(password);
+    if (pwError) {
+      setError(pwError);
       return;
     }
     if (password !== passwordConfirm) {
@@ -55,15 +58,16 @@ export function ResetPasswordPanel({ onDone }) {
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <label htmlFor="reset-pw" className="field-label">
-                Neues Passwort (mind. 6 Zeichen)
+                Neues Passwort
               </label>
-              <input id="reset-pw" type="password" required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field w-full" />
+              <input id="reset-pw" type="password" required minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="reset-pw-hilfe" className="field w-full" />
+              <PasswordHints password={password} id="reset-pw-hilfe" />
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="reset-pw2" className="field-label">
                 Neues Passwort bestätigen
               </label>
-              <input id="reset-pw2" type="password" required minLength={6} autoComplete="new-password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} className="field w-full" />
+              <input id="reset-pw2" type="password" required minLength={10} autoComplete="new-password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} className="field w-full" />
             </div>
 
             <div role="status" aria-live="polite">{error && <p className="text-[15px] text-[var(--bad-text)]">{error}</p>}</div>

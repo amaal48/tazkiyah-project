@@ -14,6 +14,8 @@
 // werden (siehe auch die BaFin-Einordnung im Projektstand).
 
 import { useEffect, useRef, useState } from "react";
+import PasswordHints from "./PasswordHints.jsx";
+import { passwordError } from "../lib/password.js";
 import { NEWSLETTER_UI, newsletterRequest } from "../lib/newsletterClient.js";
 import { supabase } from "../lib/supabaseClient";
 import { ArchFrame, ManuscriptFrame, RosetteOverlay, StarMark } from "./ornaments.jsx";
@@ -55,6 +57,11 @@ export function AuthPanel({ onClose, initialMode = "login" }) {
     resetMessages();
 
     if (mode === "signup") {
+      const pwError = passwordError(password);
+      if (pwError) {
+        setError(pwError);
+        return;
+      }
       if (password !== passwordConfirm) {
         setError("Die Passwörter stimmen nicht überein.");
         return;
@@ -232,7 +239,7 @@ export function AuthPanel({ onClose, initialMode = "login" }) {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-baseline justify-between gap-4">
                     <label htmlFor="auth-password" className="field-label">
-                      Passwort{mode === "signup" ? " (mind. 6 Zeichen)" : ""}
+                      Passwort
                     </label>
                     {mode === "login" && (
                       <button type="button" onClick={() => switchMode("forgot")} className={"text-[14px] " + textLink}>
@@ -244,12 +251,14 @@ export function AuthPanel({ onClose, initialMode = "login" }) {
                     id="auth-password"
                     type="password"
                     required
-                    minLength={6}
+                    minLength={mode === "signup" ? 10 : 6}
                     autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby={mode === "signup" ? "auth-password-hilfe" : undefined}
                     className="field w-full"
                   />
+                  {mode === "signup" && <PasswordHints password={password} id="auth-password-hilfe" />}
                 </div>
               )}
 
@@ -263,7 +272,7 @@ export function AuthPanel({ onClose, initialMode = "login" }) {
                       id="auth-password2"
                       type="password"
                       required
-                      minLength={6}
+                      minLength={10}
                       autoComplete="new-password"
                       value={passwordConfirm}
                       onChange={(e) => setPasswordConfirm(e.target.value)}
