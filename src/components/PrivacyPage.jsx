@@ -3,7 +3,7 @@
 // Unterseite "Datenschutz" im Kontobereich. Umgesetzt: Datenexport (JSON mit
 // allen Daten, CSV nur für die Watchlist da tabellarisch am sinnvollsten).
 //
-// "Konto löschen" (13.12.2026): Bestätigung durch Eintippen von „LÖSCHEN“, die eigentliche Löschung
+// "Konto löschen" (13.12.2026): Rückfrage „Bist du sicher?“ mit den Folgen und Passwort, die eigentliche Löschung
 // macht api/delete-account.js mit dem Service-Role-Key (nie im Frontend).
 
 import { useState } from "react";
@@ -117,26 +117,29 @@ function DataExportCard({ session, onToast }) {
   );
 }
 
-const CONFIRM_WORD = "LÖSCHEN";
-
-/** Konto löschen: Bestätigung durch Eintippen, dann api/delete-account.js. */
+/** Konto löschen: kurze Rückfrage mit den Folgen, Passwort zur Sicherheit, dann api/delete-account.js. */
 function DangerZoneCard({ session, onDeleted }) {
   const [open, setOpen] = useState(false);
-  const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const ready = confirm.trim() === CONFIRM_WORD;
+
+  function close() {
+    setOpen(false);
+    setPassword("");
+    setError(null);
+  }
 
   async function handleDelete(e) {
     e.preventDefault();
-    if (!ready || busy) return;
+    if (!password || busy) return;
     setBusy(true);
     setError(null);
     try {
       const res = await fetch("/api/delete-account", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ confirm: confirm.trim() }),
+        body: JSON.stringify({ password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Das Konto konnte gerade nicht gelöscht werden.");
@@ -144,6 +147,7 @@ function DangerZoneCard({ session, onDeleted }) {
       onDeleted?.();
     } catch (err) {
       setError(err.message);
+      setPassword("");
       setBusy(false);
     }
   }
@@ -151,34 +155,39 @@ function DangerZoneCard({ session, onDeleted }) {
   return (
     <div className="border border-[var(--red)]/40 bg-[var(--surface)] p-6">
       <h2 className="font-display mb-2 text-[24px] text-[var(--red-soft)]">Konto löschen</h2>
-      <p className="text-[15px] leading-relaxed text-[var(--text-soft)]">
-        Dein Konto, dein Profil und deine Watchlist werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.
-        Lade vorher gern deine Daten herunter. Ein Newsletter-Abo kündigst du über den Link in jeder Ausgabe.
-      </p>
       {!open ? (
-        <button type="button" onClick={() => setOpen(true)} className="mt-4 inline-flex min-h-[44px] items-center border border-[var(--red-soft)] px-4 font-semibold text-[var(--red-soft)] hover:bg-[var(--bad-bg)]">
-          Konto löschen …
-        </button>
+        <>
+          <p className="text-[15px] leading-relaxed text-[var(--text-soft)]">Lade vorher gern deine Daten herunter.</p>
+          <button type="button" onClick={() => setOpen(true)} className="mt-4 inline-flex min-h-[44px] items-center border border-[var(--red-soft)] px-4 font-semibold text-[var(--red-soft)] hover:bg-[var(--bad-bg)]">
+            Konto löschen …
+          </button>
+        </>
       ) : (
-        <form onSubmit={handleDelete} className="mt-4">
-          <label htmlFor="konto-loeschen" className="block text-[15px] font-semibold text-[var(--text)]">
-            Zur Bestätigung „{CONFIRM_WORD}“ eingeben
+        <form onSubmit={handleDelete} aria-labelledby="loeschen-frage">
+          <p id="loeschen-frage" className="text-[17px] font-semibold text-[var(--text)]">Bist du sicher?</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-[var(--text-soft)] marker:text-[var(--red-soft)]">
+            <li>Konto, Profil und Watchlist werden sofort gelöscht.</li>
+            <li>Das lässt sich nicht rückgängig machen.</li>
+            <li>Ein Newsletter-Abo kündigst du separat über den Link in jeder Ausgabe.</li>
+          </ul>
+          <label htmlFor="loeschen-pw" className="mt-4 block text-[15px] font-semibold text-[var(--text)]">
+            Zur Sicherheit: dein Passwort
           </label>
           <input
-            id="konto-loeschen"
-            type="text"
-            autoComplete="off"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            className="field mt-1.5 w-full max-w-[280px]"
+            id="loeschen-pw"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field mt-1.5 w-full max-w-[320px]"
           />
           {error && <p role="alert" className="mt-2 text-sm text-[var(--red-soft)]">{error}</p>}
-          <div className="mt-3 flex flex-wrap gap-3">
-            <button type="submit" disabled={!ready || busy} className="inline-flex min-h-[44px] items-center bg-[var(--red-soft)] px-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-              {busy ? "Wird gelöscht …" : "Konto endgültig löschen"}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="submit" disabled={!password || busy} className="inline-flex min-h-[44px] items-center bg-[var(--red-soft)] px-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+              {busy ? "Wird gelöscht …" : "Ja, Konto endgültig löschen"}
             </button>
-            <button type="button" onClick={() => { setOpen(false); setConfirm(""); setError(null); }} className="btn-secondary">
-              Abbrechen
+            <button type="button" onClick={close} className="btn-secondary">
+              Nein, behalten
             </button>
           </div>
         </form>

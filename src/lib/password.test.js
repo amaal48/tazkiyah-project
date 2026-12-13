@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkPassword, passwordError } from "./password.js";
-import { bearerToken, CONFIRM_WORD } from "../../api/delete-account.js";
+import { bearerToken } from "../../api/delete-account.js";
 
 test("Passwort: zu kurz, zu einfach, sicher, sehr sicher", () => {
   assert.equal(checkPassword("").level, "leer");
@@ -20,10 +20,9 @@ test("Passwort: zu kurz, zu einfach, sicher, sehr sicher", () => {
   assert.equal(checkPassword("Äpfel-und-Öl1").rules.find((r) => r.key === "gross").ok, true);
 });
 
-test("Konto löschen: Token aus dem Kopf und Bestätigungswort", () => {
+test("Konto löschen: Token aus dem Kopf", () => {
   assert.equal(bearerToken("Bearer abc.def"), "abc.def");
   assert.equal(bearerToken("bearer xyz"), "xyz");
   assert.equal(bearerToken(""), "");
   assert.equal(bearerToken("Basic abc"), "");
-  assert.equal(CONFIRM_WORD, "LÖSCHEN");
 });
