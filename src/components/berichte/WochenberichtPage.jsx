@@ -184,7 +184,9 @@ export default function WochenberichtPage({ slug = null }) {
             }
             footer={<IssueNav report={report} reports={reports} />}
           />
-        ) : (
+        ) : null}
+        {!loading && report && <NewsletterBox idPrefix="abo-ausgabe" className="mx-auto mt-14 max-w-[1100px]" />}
+        {loading || report ? null : (
           <div className="py-14">
             <p className="text-[18px] text-[var(--text-soft)]">Diese Ausgabe gibt es nicht.</p>
             <a href={routes.wochenbericht()} className={"mt-3 inline-flex min-h-[44px] items-center " + linkClass}>
