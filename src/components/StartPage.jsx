@@ -19,6 +19,7 @@ import { addDays } from "../calendar/secCalendar.js";
 import { TAZKIYAH30_SIZE } from "../data/tazkiyah30.js";
 import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
 import { LegalNoticeFull } from "./screening/LegalNotice.jsx";
+import NewsletterBox from "./NewsletterBox.jsx";
 import { ArchFrame, Frieze, ManuscriptFrame, OctaStarNumber, StarRule } from "./ornaments.jsx";
 import { AKADEMIE_HAS_LESSONS, AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
 import { SOON_KEYS } from "./Sidebar.jsx";
@@ -323,6 +324,7 @@ export default function StartPage({ onGo }) {
           {FEATURE_TAZKIYAH30 && <Tazkiyah30Box />}
           <ThisWeekBox onGo={onGo} />
         </div>
+        <NewsletterBox idPrefix="abo-start" className="mt-16" />
         <LegalNoticeFull className="mt-12" />
       </div>
     </div>
