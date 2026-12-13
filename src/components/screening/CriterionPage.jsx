@@ -6,7 +6,7 @@
 import { useEffect } from "react";
 import { ETF_STAGE, EXPLANATIONS, STAGES, defaultParameterValues, fillParams, splitSources } from "../../screening/explanations.js";
 import { DEFAULT_PARAMETERS } from "../../screening/parameters.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { IndustryGroups, PARAMETER_TITLES } from "../MethodikPage.jsx";
 import { H1_STYLE, H2_STYLE } from "./format.js";
 import { neutralize as n } from "../../lib/neutralWording.js";

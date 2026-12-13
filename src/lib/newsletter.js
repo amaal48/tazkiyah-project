@@ -36,8 +36,8 @@ export function cleanToken(t) {
   return /^[A-Za-z0-9_-]{20,100}$/.test(s) ? s : null;
 }
 
-export const confirmUrl = (siteUrl, token) => `${trimSite(siteUrl)}/#/newsletter/bestaetigen?t=${encodeURIComponent(token)}`;
-export const unsubscribePageUrl = (siteUrl, token) => `${trimSite(siteUrl)}/#/newsletter/abmelden?t=${encodeURIComponent(token)}`;
+export const confirmUrl = (siteUrl, token) => `${trimSite(siteUrl)}/newsletter/bestaetigen?t=${encodeURIComponent(token)}`;
+export const unsubscribePageUrl = (siteUrl, token) => `${trimSite(siteUrl)}/newsletter/abmelden?t=${encodeURIComponent(token)}`;
 /** Ziel für List-Unsubscribe (POST mit einem Klick, RFC 8058). */
 export const unsubscribeApiUrl = (siteUrl, token) => `${trimSite(siteUrl)}/api/newsletter?abmelden=${encodeURIComponent(token)}`;
 
@@ -69,7 +69,7 @@ export function buildConfirmMail({ siteUrl, token }) {
 /** Mail 2: Willkommen (nach der Bestätigung). latestUrl optional (letzte Ausgabe). */
 export function buildWelcomeMail({ siteUrl, unsubscribeToken, latestUrl }) {
   const site = trimSite(siteUrl);
-  const read = latestUrl || `${site}/#/berichte/wochenbericht`;
+  const read = latestUrl || `${site}/wochenbericht`;
   const unsub = unsubscribePageUrl(site, unsubscribeToken);
   const subject = "Willkommen beim Tazkiyah-Wochenbericht";
   const intro = "Ab jetzt bekommst du jeden Montag die wichtigsten Entwicklungen der Woche an den Märkten, verständlich erklärt und kurz eingeordnet für muslimische Anleger.";

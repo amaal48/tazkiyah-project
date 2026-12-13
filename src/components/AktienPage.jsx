@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useScreeningList } from "../lib/screeningData.js";
 import { EARNINGS_STATUS_TEXT, useCalendarList } from "../lib/calendarData.js";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { H1_STYLE, fmtDate } from "./screening/format.js";
 import { AKADEMIE_PRUEFEN_LABEL, AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
 import { FEATURE_TAZKIYAH30 } from "../lib/features.js";

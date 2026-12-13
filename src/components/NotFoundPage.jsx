@@ -3,7 +3,7 @@
 // Seite „nicht gefunden“ für unbekannte Adressen (#/…), statt still auf die Startseite zu springen.
 // Web-Richtlinie (03.12.2026): eigene 404-Seite mit Weg zurück.
 
-import { routes } from "../lib/hashRoute";
+import { routes } from "../lib/route.js";
 
 const LINK =
   "inline-flex min-h-[44px] items-center text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]";

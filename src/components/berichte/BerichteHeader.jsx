@@ -2,7 +2,7 @@
 //
 // Kopf des Bereichs „Berichte“: Überschrift und Umschalter „Wochenbericht | Blog“ (Design B2).
 
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 
 const TABS = [
   { key: "wochenbericht", label: "Wochenbericht", href: routes.wochenbericht() },

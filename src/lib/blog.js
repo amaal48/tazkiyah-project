@@ -86,10 +86,12 @@ export function readingMinutes(body) {
   return Math.max(1, Math.round(wordCount(body) / WORDS_PER_MINUTE));
 }
 
-/** Erlaubte Linkziele: https/http, mailto und Seiten der Website (#/…). Sonst kein Link. */
+/** Erlaubte Linkziele: https/http, mailto und Seiten der Website (/… oder alt #/…, wird zu /…). Sonst kein Link. */
 export function safeHref(href) {
   const h = String(href || "").trim();
-  return /^(https?:\/\/|mailto:|#\/)/i.test(h) ? h : null;
+  if (/^#\//.test(h)) return h.slice(1);
+  if (/^\/(?!\/)/.test(h)) return h;
+  return /^(https?:\/\/|mailto:)/i.test(h) ? h : null;
 }
 
 /** Zeile in Teile zerlegen: text, strong, em, link, ref. */

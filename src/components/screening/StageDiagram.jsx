@@ -6,7 +6,7 @@
 
 import { neutralize } from "../../lib/neutralWording.js";
 import { EXPLANATIONS, ETF_STAGE, STAGES, defaultParameterValues } from "../../screening/explanations.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { fmtLimit } from "./format.js";
 
 // Grenzwert je Kennzahl-Prüfung der Stufe B

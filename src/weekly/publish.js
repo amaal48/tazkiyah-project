@@ -13,7 +13,7 @@
 import { buildOnlineNotice, reportSlug } from "../lib/weeklyReport.js";
 
 export function reportUrl(siteUrl, r) {
-  return `${String(siteUrl).replace(/\/+$/, "")}/#/berichte/wochenbericht/${reportSlug(r)}`;
+  return `${String(siteUrl).replace(/\/+$/, "")}/wochenbericht/${reportSlug(r)}`;
 }
 
 /**

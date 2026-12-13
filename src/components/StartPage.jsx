@@ -10,7 +10,7 @@
 // darauf ausgeblendet, „Diese Woche“ steht allein.
 
 import { useMemo } from "react";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { usePublishedReports } from "../lib/weeklyReportsData.js";
 import { fmtRange, reportSlug } from "../lib/weeklyReport.js";
 import { useScreeningList } from "../lib/screeningData.js";

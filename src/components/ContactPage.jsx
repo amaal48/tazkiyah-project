@@ -7,7 +7,7 @@
 // Thema als Auswahlknöpfe (Radio-Gruppe mit fieldset/legend, per Pfeiltasten bedienbar).
 
 import { useEffect, useRef, useState } from "react";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { CONTACT_TOPICS, MESSAGE_MAX, MESSAGE_MIN, NAME_MAX, contactPrefill, validateContact } from "../lib/contact.js";
 import { AKADEMIE_HAS_LESSONS } from "../lib/lessonFiles.js";
 

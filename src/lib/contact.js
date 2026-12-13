@@ -155,7 +155,7 @@ export function buildConfirmation({ topic, created_at, reference, siteUrl }) {
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
-    `Bis dahin findest du vieles schon in unserer Akademie: ${site}/#/lernen`,
+    `Bis dahin findest du vieles schon in unserer Akademie: ${site}/lernen`,
     "",
     "Bitte beachte: Wir geben keine Anlageberatung und keine religiösen Rechtsgutachten (Fatwas).",
     "",
@@ -190,9 +190,9 @@ export function buildConfirmation({ topic, created_at, reference, siteUrl }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0;background:${C.paper};border:1px solid ${C.border};"><tr><td style="padding:10px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:${SANS};">${rowHtml}</table>
 </td></tr></table>
-<p style="margin:24px 0 0;font-size:16px;line-height:1.6;">Bis dahin findest du vieles schon in unserer <a href="${e(site)}/#/methodik" style="color:${C.primary};">Methodik</a> und in der Akademie.</p>
+<p style="margin:24px 0 0;font-size:16px;line-height:1.6;">Bis dahin findest du vieles schon in unserer <a href="${e(site)}/methodik" style="color:${C.primary};">Methodik</a> und in der Akademie.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 0;"><tr><td bgcolor="${C.primary}" style="background:${C.primary};">
-<a href="${e(site)}/#/lernen" style="display:inline-block;padding:12px 22px;font-family:${SANS};font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;">Zur Akademie</a>
+<a href="${e(site)}/lernen" style="display:inline-block;padding:12px 22px;font-family:${SANS};font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;">Zur Akademie</a>
 </td></tr></table>
 <p style="margin:28px 0 0;padding-left:12px;border-left:2px solid ${C.gold};font-size:14px;line-height:1.6;color:${C.muted};">Wir geben keine Anlageberatung und keine religiösen Rechtsgutachten (Fatwas).</p>
 <p style="margin:28px 0 24px;font-size:16px;line-height:1.6;">Viele Grüße<br>Das Tazkiyah-Team</p>

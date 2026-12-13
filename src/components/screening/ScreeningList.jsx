@@ -3,7 +3,7 @@
 // Kartenzeile einer Aktie (Watchlist). Die frühere Screener-Liste mit Filtern ist seit 15.10.2026
 // durch die Tazkiyah 30 (Tazkiyah30Page.jsx) und die Aktiensuche (AktienPage.jsx) ersetzt.
 
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import StatusBadge from "./StatusBadge.jsx";
 import { cardReason } from "./format.js";
 import { FEATURE_TAZKIYAH30 } from "../../lib/features.js";

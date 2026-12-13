@@ -7,7 +7,7 @@
 // Der Text kommt aus src/lib/blog.js als Blöcke; hier werden nur React-Elemente gebaut, nie HTML eingefügt.
 
 import { useEffect } from "react";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { POSTS, postBySlug } from "../../lib/blogPosts.js";
 import { fmtPostDate, topicLabel } from "../../lib/blog.js";
 import { LESSONS } from "../../data/lernpfad.js";

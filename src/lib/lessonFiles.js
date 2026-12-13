@@ -5,7 +5,7 @@
 // Commit und Deployment online.
 
 import { lessonsFromFiles } from "./lessons.js";
-import { routes } from "./hashRoute.js";
+import { routes } from "./route.js";
 import { FEATURE_AKADEMIE_ENTWURF } from "./features.js";
 
 const files = import.meta.glob("/content/lernen/*.md", { query: "?raw", import: "default", eager: true });

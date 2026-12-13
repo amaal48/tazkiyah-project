@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Inline } from "../berichte/MarkdownBlocks.jsx";
 import { findGlossar, shortDef } from "../../data/glossar.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 
 function GlossarTerm({ term, text }) {
   const entry = findGlossar(term);

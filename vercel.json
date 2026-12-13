@@ -1,4 +1,42 @@
 {
+  "redirects": [
+    {
+      "source": "/berichte/wochenbericht/:slug",
+      "destination": "/wochenbericht/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/berichte/wochenbericht",
+      "destination": "/wochenbericht",
+      "permanent": true
+    },
+    {
+      "source": "/berichte/blog/:slug",
+      "destination": "/blog/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/berichte/blog",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/berichte",
+      "destination": "/wochenbericht",
+      "permanent": true
+    },
+    {
+      "source": "/screener",
+      "destination": "/tazkiyah-30",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ],
   "crons": [
     {
       "path": "/api/run-screening",

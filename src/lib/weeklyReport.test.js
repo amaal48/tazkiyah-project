@@ -62,7 +62,7 @@ test("Abschnitte zerlegen und wieder zusammensetzen", () => {
 
 test("Mails: Abonnenten (vorbereitet) und Redaktion", () => {
   const r = { kw: 42, titel: "Teure Energie", drei_saetze: "Drei.", mail_kurzfassung: "" };
-  const m = buildNewsletterMail(r, "https://x/#/berichte/wochenbericht/2026-kw42");
+  const m = buildNewsletterMail(r, "https://x/wochenbericht/2026-kw42");
   assert.equal(m.subject, "Wochenbericht KW 42: Teure Energie");
   assert.match(m.text, /^Drei\./);
   assert.match(m.text, /keine Fatwa/);

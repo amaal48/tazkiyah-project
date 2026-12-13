@@ -16,7 +16,7 @@
 import { useEffect, useState } from "react";
 import { ETF_STAGE, EXPLANATIONS, FLAG_TEXTS, RESULT_LABELS, STAGES } from "../../screening/explanations.js";
 import { loadScreeningDetail, loadStatusHistory, useScreeningList } from "../../lib/screeningData.js";
-import { navigate, routes } from "../../lib/hashRoute.js";
+import { navigate, routes } from "../../lib/route.js";
 import { FEATURE_TAZKIYAH30 } from "../../lib/features.js";
 import StockInfoPage from "../StockInfoPage.jsx";
 import CompanyCalendar from "../CompanyCalendar.jsx";

@@ -18,7 +18,7 @@ import {
 } from "../screening/parameters.js";
 import { INDUSTRY_GROUPS, PROHIBITED_INCOME_CATEGORIES } from "../screening/industryRules.js";
 import { ETF_STAGE, EXPLANATIONS, STAGES } from "../screening/explanations.js";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import StageDiagram from "./screening/StageDiagram.jsx";
 import StatusLegend from "./screening/StatusLegend.jsx";
 import { H1_STYLE, NOTICE_NO_ADVICE, shortExplanation } from "./screening/format.js";

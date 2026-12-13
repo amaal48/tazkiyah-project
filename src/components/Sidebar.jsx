@@ -14,7 +14,7 @@
 // Bereiche in SOON_KEYS sind sichtbar, aber nicht klickbar („folgt bald“).
 
 import { useEffect, useId, useRef, useState } from "react";
-import { navigate, routes } from "../lib/hashRoute.js";
+import { navigate, routes } from "../lib/route.js";
 import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
 import { Frieze, RosetteOverlay, StarMark } from "./ornaments.jsx";
 
@@ -511,7 +511,7 @@ function AccountArea({ session, isAdmin, watchCount, page, onGo, onNavigate, onO
 function Brand({ onGo, onNavigate, collapsed }) {
   return (
     <a
-      href="#/"
+      href="/"
       onClick={(e) => {
         e.preventDefault();
         onGo("home");

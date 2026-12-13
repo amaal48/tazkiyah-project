@@ -5,7 +5,7 @@
 // Beiträge: Markdown-Dateien in content/blog/ (src/lib/blogPosts.js). Ohne Beiträge ein Leer-Zustand.
 
 import { useEffect, useState } from "react";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { POSTS } from "../../lib/blogPosts.js";
 import { TOPICS, fmtPostDate, topicLabel } from "../../lib/blog.js";
 import { ManuscriptFrame, RosetteOverlay } from "../ornaments.jsx";

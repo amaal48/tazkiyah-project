@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { lessonBySlug, lessonsOfStufe, stufeByNr } from "../../data/lernpfad.js";
 import { LESSON_CONTENT, isOpenable } from "../../lib/lessonFiles.js";
 import { FEATURE_AKADEMIE_ENTWURF } from "../../lib/features.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { isLastOfStufe, firstOfStufe, nextLesson, nextStufe, prevLesson, stufeProgress } from "../../lib/akademie.js";
 import { markRead, setLast, useProgress } from "../../lib/akademieProgress.js";
 import { SECTIONS } from "../../lib/lessons.js";

@@ -41,7 +41,7 @@ export default function SiteHeader({ page, onGo, session, onOpenAuth, onSignOut,
         </button>
 
         <a
-          href="#/"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             onGo("home");

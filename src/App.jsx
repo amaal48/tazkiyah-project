@@ -24,7 +24,7 @@ import RedaktionVorschau from "./components/redaktion/RedaktionVorschau.jsx";
 import { fetchIsAdmin } from "./lib/weeklyReportsData.js";
 import { FEATURE_TAZKIYAH30 } from "./lib/features.js";
 import { GLOSSAR as glossarAZ, glossarId } from "./data/glossar.js";
-import { navigate, pushHashSilently, routes, useHashRoute } from "./lib/hashRoute";
+import { navigate, pushSilently, replaceRoute, routes, useRoute } from "./lib/route.js";
 import { useScreeningList } from "./lib/screeningData";
 import { ScreeningRow } from "./components/screening/ScreeningList.jsx";
 import Tazkiyah30Page from "./components/screening/Tazkiyah30Page.jsx";
@@ -505,7 +505,7 @@ function writeSidebarCollapsed(collapsed) {
 const FOOTER_LINK =
   "-my-3 inline-flex min-h-[44px] items-center text-[var(--footer-link)] underline decoration-[var(--footer-link)]/50 underline-offset-2 hover:decoration-[var(--footer-link)]";
 
-// Seiten, die über die Hash-Adresse geöffnet werden (siehe src/lib/hashRoute.js)
+// Seiten, die über ihre Adresse geöffnet werden (siehe src/lib/route.js)
 const ROUTED_PAGES = ["calendar", "watchlist", "portfolio", "profile", "security", "settings", "privacy", "tazkiyah30", "aktien", "detail", "criterion", "methodik", "methodik2", "faq", "lesson", "kontakt", "reports", "blog", "blogpost", "redaktion", "redaktionVorschau", "newsletter", "notFound"];
 
 export default function TazkiyahPrototype() {
@@ -561,12 +561,10 @@ export default function TazkiyahPrototype() {
   const [, setActiveFilter] = useState(null); // Filter für die Seite der Tazkiyah 30 (aus der früheren Kopfleiste)
 
 
-  // Seiten mit Hash-Adresse: Hauptseite, Detailseite, Erklärseite, Methodik, Kontakt.
-  // Alle übrigen Seiten laufen weiter über den page-Zustand.
-  const route = useHashRoute();
+  // Seiten mit eigener Adresse (src/lib/route.js); alle übrigen laufen weiter über den page-Zustand.
+  const route = useRoute();
   const methodikAnchorRef = React.useRef(null);
   useEffect(() => {
-    if (!route) return; // Sprungmarke wie #screener, keine Seite
     if (route.name === "stock") {
       setSelectedTicker(route.ticker);
       setPage("detail");
@@ -576,8 +574,8 @@ export default function TazkiyahPrototype() {
       setPage("criterion");
       setActiveAnchor(null);
     } else if (route.name === "tazkiyah30" && !FEATURE_TAZKIYAH30) {
-      // Archiv (17.10.2026): #/tazkiyah-30 und #/screener führen auf die Aktiensuche (ersetzt den Verlaufseintrag)
-      window.location.replace(routes.aktien());
+      // Archiv (17.10.2026): /tazkiyah-30 und /screener führen auf die Aktiensuche (ersetzt den Verlaufseintrag)
+      replaceRoute(routes.aktien());
     } else if (route.name === "tazkiyah30" || route.name === "aktien") {
       if (route.name === "aktien") setAktienQuery(route.query || null);
       setPage(route.name);
@@ -591,7 +589,7 @@ export default function TazkiyahPrototype() {
     } else if (route.name === "lesson") {
       // Lektion; unbekannt oder nicht online (außer im Entwurfsmodus) → Übersicht
       if (!lessonBySlug(route.slug) || !isOpenable(route.slug)) {
-        window.location.replace(routes.lernen());
+        replaceRoute(routes.lernen());
         return;
       }
       setLessonSlug(route.slug);
@@ -637,7 +635,7 @@ export default function TazkiyahPrototype() {
       setPage("notFound");
       setActiveAnchor(null);
     } else {
-      // "#/": von einer Adress-Seite zurück zur Startseite; page-Seiten (Watchlist usw.) bleiben
+      // "/": von einer Adress-Seite zurück zur Startseite; page-Seiten (Watchlist usw.) bleiben
       setPage((p) => (ROUTED_PAGES.includes(p) ? "home" : p));
     }
   }, [route]);
@@ -693,8 +691,8 @@ export default function TazkiyahPrototype() {
       setPage(targetPage);
       setActiveAnchor(anchor || null);
     } else {
-      // Seite ohne eigene Adresse: Adresse auf "#/" setzen, damit "Zurück" zur vorigen Adresse führt
-      pushHashSilently(routes.home());
+      // Seite ohne eigene Adresse: Adresse auf "/" setzen, damit "Zurück" zur vorigen Adresse führt
+      pushSilently(routes.home());
       setPage(targetPage);
       setActiveAnchor(anchor || null);
     }

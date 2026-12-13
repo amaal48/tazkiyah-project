@@ -6,7 +6,7 @@
 // Nicht verlinkt im Hauptmenü; für Admins im Kontomenü („Redaktion“).
 
 import { useEffect, useState } from "react";
-import { routes } from "../../lib/hashRoute.js";
+import { navigate, routes } from "../../lib/route.js";
 import { createReport, fetchIsAdmin, listReports } from "../../lib/weeklyReportsData.js";
 import { parseDraft } from "../../lib/weeklyDraft.js";
 import { STATUS_TEXT, findFormGaps, fmtBerlin, fmtErscheint, fromForm, toForm } from "../../lib/weeklyReport.js";
@@ -125,7 +125,7 @@ function DraftImport() {
     setError(null);
     try {
       const r = await createReport({ ...fields, status: "entwurf" });
-      window.location.hash = routes.redaktion(r.id);
+      navigate(routes.redaktion(r.id));
     } catch (e) {
       setError(e.message);
       setBusy(false);

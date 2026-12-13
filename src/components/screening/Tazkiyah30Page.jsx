@@ -7,7 +7,7 @@
 
 import { useMemo, useState } from "react";
 import { useScreeningList } from "../../lib/screeningData.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { TAZKIYAH30_SIZE } from "../../data/tazkiyah30.js";
 import StatusBadge, { StatusIcon } from "./StatusBadge.jsx";
 import { LegalNoticeFull, LegalNoticeShort } from "./LegalNotice.jsx";

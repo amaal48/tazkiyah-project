@@ -5,7 +5,7 @@
 // Virenscanner in Postfächern rufen Links oft automatisch auf.
 
 import { useEffect, useRef, useState } from "react";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { newsletterRequest } from "../lib/newsletterClient.js";
 
 const LINK = "inline-flex min-h-[44px] items-center text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]";

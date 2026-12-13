@@ -10,7 +10,7 @@
 //   Veröffentlicht → Speichern ist eine Korrektur („Korrigiert am …“), Zurückziehen nur mit Grund
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { getReport, listVersions, updateReport } from "../../lib/weeklyReportsData.js";
 import {
   CHECKLIST, STATUS_TEXT, buildNewsletterMail, checkCount, checksDone, findFormGaps, fmtBerlin, fmtErscheint, fromForm, reportSlug, toForm,
@@ -57,7 +57,7 @@ function PhonePreview({ report }) {
     <iframe
       ref={ref}
       title="Vorschau Handy (390 px)"
-      src={`${window.location.pathname}${routes.redaktionVorschau()}`}
+      src={routes.redaktionVorschau()}
       onLoad={send}
       className="mx-auto block h-[760px] w-[390px] max-w-full border border-[var(--control-border)] bg-[var(--paper)]"
     />
@@ -65,7 +65,7 @@ function PhonePreview({ report }) {
 }
 
 function MailPreview({ report }) {
-  const url = `${window.location.origin}${window.location.pathname}${routes.wochenbericht(reportSlug(report))}`;
+  const url = `${window.location.origin}${routes.wochenbericht(reportSlug(report))}`;
   const mail = buildNewsletterMail(report, url);
   const intro = mail.intro;
   return (

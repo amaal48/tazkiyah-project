@@ -10,7 +10,7 @@
 // Optik („folgt in Kürze“), ohne etwas zu speichern oder zu senden.
 
 import { useEffect, useMemo, useState } from "react";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { NEWSLETTER_UI, newsletterRequest } from "../../lib/newsletterClient.js";
 import { usePublishedReports } from "../../lib/weeklyReportsData.js";
 import { fmtRange, parseReportSlug, reportMinutes, reportSlug, splitSections } from "../../lib/weeklyReport.js";

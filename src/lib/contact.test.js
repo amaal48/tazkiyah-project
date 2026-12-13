@@ -73,7 +73,7 @@ test("Eingangsbestätigung: Text und HTML ohne Name oder Nachricht, mit Thema, D
   assert.equal(m.subject, "Deine Nachricht an Tazkiyah ist angekommen");
   assert.match(m.text, /^Hallo,\n\nvielen Dank für deine Nachricht\./);
   assert.match(m.text, /Thema: Prüfung wünschen\nEingegangen am: 04\.12\.2026, 13:05 Uhr\nVorgangsnummer: TZ-ABC123/);
-  assert.match(m.text, /https:\/\/tazkiyah\.de\/#\/lernen/);
+  assert.match(m.text, /https:\/\/tazkiyah\.de\/lernen/);
   assert.match(m.text, /Du kannst direkt auf sie antworten\.\n$/);
   assert.match(m.html, /<img src="https:\/\/tazkiyah\.de\/mail\/logo\.png"[^>]*alt="Tazkiyah"/);
   assert.match(m.html, /TZ-ABC123/);

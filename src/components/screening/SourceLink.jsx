@@ -4,7 +4,7 @@
 // Erklärseite; Angaben mit „[Ableitung]“ bekommen einen Hinweis.
 
 import { splitSources } from "../../screening/explanations.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 
 const DERIVATION = "[Ableitung]";
 

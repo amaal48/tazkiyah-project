@@ -32,7 +32,7 @@ test("Nur freigegeben und Termin erreicht; Mail „ist online“ mit Link", asyn
   assert.deepEqual(s.published, ["KW 42/2026"]);
   assert.deepEqual(repo.rows.map((r) => r.status), ["veroeffentlicht", "freigegeben", "entwurf"]);
   assert.equal(mails[0].subject, "Wochenbericht KW 42 ist online");
-  assert.match(mails[0].text, /https:\/\/x\.de\/#\/berichte\/wochenbericht\/2026-kw42/);
+  assert.match(mails[0].text, /https:\/\/x\.de\/wochenbericht\/2026-kw42/);
   assert.equal(s.newsletter, "aus");
 });
 
@@ -64,7 +64,7 @@ test("Fehler beim Veröffentlichen → Mail mit Fehlermeldung, Ausgabe bleibt fr
 });
 
 test("Adresse der Ausgabe", () => {
-  assert.equal(reportUrl("https://a.de//", { jahr: 2026, kw: 3 }), "https://a.de/#/berichte/wochenbericht/2026-kw03");
+  assert.equal(reportUrl("https://a.de//", { jahr: 2026, kw: 3 }), "https://a.de/wochenbericht/2026-kw03");
 });
 
 test("Newsletter: nur mit NEWSLETTER_ENABLED, Fehler gehen per Mail an die Redaktion", async () => {
@@ -76,7 +76,7 @@ test("Newsletter: nur mit NEWSLETTER_ENABLED, Fehler gehen per Mail an die Redak
 
   const on = await publishDueReports({ repo: fakeRepo(ROWS()), sendMail: async () => ({ ok: true }), siteUrl: "https://x.de", now: new Date("2026-10-19T10:05:00Z"), newsletterEnabled: true, sendNewsletter });
   assert.deepEqual(on.newsletter, ["KW 42: 3 gesendet"]);
-  assert.deepEqual(calls, [[42, "https://x.de/#/berichte/wochenbericht/2026-kw42"]]);
+  assert.deepEqual(calls, [[42, "https://x.de/wochenbericht/2026-kw42"]]);
 
   const mails = [];
   const bad = await publishDueReports({

@@ -9,7 +9,7 @@
 import { useMemo, useState } from "react";
 import { useScreeningList } from "../lib/screeningData.js";
 import { EARNINGS_STATUS_TEXT, todayIso, upcomingEvents, useCalendarList } from "../lib/calendarData.js";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { addDays } from "../calendar/secCalendar.js";
 import { marketEvents } from "../calendar/marketEvents.js";
 import { hijriDay, hijriLong, hijriShort, islamicEvents, isoWeek } from "../lib/islamicDate.js";

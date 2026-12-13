@@ -3,7 +3,7 @@
 // Die Grundlage in einer kompakten Zeile: AAOIFI SS 21, 27, 35 (Link zur Methodik),
 // keine Verbindung zur AAOIFI, keine Anlageberatung, kein Rechtsgutachten.
 
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 
 /** variant "footer": helle Schrift auf dunkler Fußzeile */
 export default function BasisLine({ className = "", variant = "default" }) {

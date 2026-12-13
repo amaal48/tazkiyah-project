@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LESSONS, STUFEN, lessonsOfStufe, stufeByNr } from "../../data/lernpfad.js";
 import { isOnline, isOpenable } from "../../lib/lessonFiles.js";
-import { routes } from "../../lib/hashRoute.js";
+import { routes } from "../../lib/route.js";
 import { nextStufe, resumeLesson, stufeProgress } from "../../lib/akademie.js";
 import { useProgress } from "../../lib/akademieProgress.js";
 import { OctaStarNumber as StarNumber, StarMark } from "../ornaments.jsx";

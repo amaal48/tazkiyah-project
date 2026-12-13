@@ -80,7 +80,9 @@ test("Inline: fett, kursiv, Verweis, Link", () => {
 test("Links: nur https, mailto und Seiten der Website", () => {
   assert.equal(safeHref("javascript:alert(1)"), null);
   assert.equal(safeHref("data:text/html,x"), null);
-  assert.equal(safeHref("#/lernen"), "#/lernen");
+  assert.equal(safeHref("#/lernen"), "/lernen");
+  assert.equal(safeHref("/wochenbericht"), "/wochenbericht");
+  assert.equal(safeHref("//boese.example"), null);
   assert.deepEqual(parseInline("[x](javascript:alert(1))")[0].type, "text");
 });
 

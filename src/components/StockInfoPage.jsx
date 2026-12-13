@@ -12,7 +12,7 @@
 // „Prüfung wünschen“ und „Zu den Tazkiyah 30“ sind ausgeblendet.
 
 import { useEffect } from "react";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import MarketData from "./screening/MarketData.jsx";
 import CompanyCalendar from "./CompanyCalendar.jsx";
 import { H1_STYLE } from "./screening/format.js";

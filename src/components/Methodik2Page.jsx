@@ -6,7 +6,7 @@
 // Entwurfs-Hinweis oben auf der Methodik-Seite.
 
 import { useEffect } from "react";
-import { routes } from "../lib/hashRoute.js";
+import { routes } from "../lib/route.js";
 import { LegalNoticeFull } from "./screening/LegalNotice.jsx";
 import { StarNumber } from "./ornaments.jsx";
 import { H1_STYLE, H2_STYLE } from "./screening/format.js";

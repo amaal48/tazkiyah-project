@@ -62,7 +62,7 @@ test("Anmelden → Bestätigungsmail, Bestätigen → aktiv und Willkommensmail,
   const a = await subscribe({ repo, email: "a@b.de", siteUrl: SITE, sendMail, newToken, hash, now });
   assert.deepEqual(a, { ok: true, state: "neu" });
   assert.equal(repo.rows[0].status, "pending");
-  assert.match(sent[0].text, /#\/newsletter\/bestaetigen\?t=tok_0+1/);
+  assert.match(sent[0].text, /\/newsletter\/bestaetigen\?t=tok_0+1/);
   assert.equal(sent[0].to, "a@b.de");
 
   // Gleich nochmal: keine zweite Mail innerhalb von 10 Minuten
@@ -107,7 +107,7 @@ test("Ausgabe: nur aktive, jede Person nur einmal, Pakete zu 100", async () => {
   const batches = [];
   const sendBatch = async (mails) => (batches.push(mails.length), { ok: true });
   const report = { id: "r1", kw: 49, titel: "Titel", drei_saetze: "Eins. Zwei. Drei.", mail_kurzfassung: "Kurz." };
-  const r1 = await sendIssue({ repo, report, reportUrl: SITE + "/#/berichte/wochenbericht/2026-kw49", siteUrl: SITE, sendBatch });
+  const r1 = await sendIssue({ repo, report, reportUrl: SITE + "/wochenbericht/2026-kw49", siteUrl: SITE, sendBatch });
   assert.deepEqual(r1, { sent: 204, failed: 0, errors: [] });
   assert.deepEqual(batches, [100, 100, 4]);
   const r2 = await sendIssue({ repo, report, reportUrl: "u", siteUrl: SITE, sendBatch });
@@ -124,15 +124,15 @@ test("Ausgabe: Fehler eines Pakets wird gemeldet, nichts als zugestellt gespeich
 
 test("Mails: Inhalte, Abmeldelink, Maskierung", () => {
   const c = buildConfirmMail({ siteUrl: SITE + "/", token: "T".repeat(32) });
-  assert.match(c.html, /href="https:\/\/tazkiyah\.de\/#\/newsletter\/bestaetigen\?t=T{32}"/);
+  assert.match(c.html, /href="https:\/\/tazkiyah\.de\/newsletter\/bestaetigen\?t=T{32}"/);
   assert.match(c.text, /48 Stunden/);
   const w = buildWelcomeMail({ siteUrl: SITE, unsubscribeToken: "U".repeat(32) });
-  assert.match(w.html, /#\/newsletter\/abmelden\?t=U{32}/);
+  assert.match(w.html, /\/newsletter\/abmelden\?t=U{32}/);
   assert.equal(w.headers["List-Unsubscribe"], `<${SITE}/api/newsletter?abmelden=${"U".repeat(32)}>`);
   assert.equal(w.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
   const i = buildIssueMail({
     report: { kw: 49, titel: "Zinsen & <Märkte>", drei_saetze: "Eins. Zwei. Drei.", mail_kurzfassung: "Betreff: Eigener Betreff\n\nAbsatz eins.\n\nAbsatz zwei." },
-    reportUrl: SITE + "/#/berichte/wochenbericht/2026-kw49",
+    reportUrl: SITE + "/wochenbericht/2026-kw49",
     siteUrl: SITE,
     unsubscribeToken: "U".repeat(32),
   });
@@ -141,6 +141,6 @@ test("Mails: Inhalte, Abmeldelink, Maskierung", () => {
   assert.doesNotMatch(i.html, /<Märkte>/);
   assert.match(i.html, /Absatz eins\.<\/p>.*Absatz zwei\./s);
   assert.match(i.text, /Das Wichtigste in drei Sätzen\nEins\. Zwei\. Drei\./);
-  assert.match(i.text, /Abmelden: https:\/\/tazkiyah\.de\/#\/newsletter\/abmelden\?t=U{32}/);
+  assert.match(i.text, /Abmelden: https:\/\/tazkiyah\.de\/newsletter\/abmelden\?t=U{32}/);
   assert.match(i.text, /keine Fatwa/);
 });
