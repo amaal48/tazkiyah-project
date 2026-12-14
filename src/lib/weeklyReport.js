@@ -249,3 +249,18 @@ export function buildNewsletterMail(r, url) {
 export function buildOnlineNotice(r, url) {
   return { subject: `Wochenbericht KW ${r.kw} ist online`, text: `Der Wochenbericht KW ${r.kw} („${r.titel}“) ist veröffentlicht.\n\n${url}` };
 }
+
+/** Nächster Erscheinungstermin: Montag 12:00 Berlin; heute, wenn Montag vor 12 Uhr (Startseite, 14.12.2026). */
+export function nextIssueAt(now = new Date()) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const isoDow = ((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  const todayNoon = berlinTime(today, 12);
+  const days = isoDow === 1 && now < todayNoon ? 0 : 8 - isoDow;
+  return berlinTime(addDays(today, days), 12);
+}
+
+/** „Mo., 21.12., 12 Uhr“ */
+export function fmtNextIssue(d) {
+  const s = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit" }).format(d);
+  return `${s}, 12 Uhr`;
+}

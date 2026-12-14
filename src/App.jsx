@@ -841,6 +841,10 @@ export default function TazkiyahPrototype() {
         .kalender-tag { animation: tz-fade .35s ease-out both; }
         @media (prefers-reduced-motion: reduce) { .kalender-tag { animation: none; } }
         @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+        /* Rosette im Bogen der Startseite zeichnet sich einmal (14.12.2026) */
+        .rosette-lines > * { stroke-dasharray: 240; stroke-dashoffset: 240; animation: tz-draw 2.6s ease-out .3s forwards; }
+        @keyframes tz-draw { to { stroke-dashoffset: 0; } }
+        @media (prefers-reduced-motion: reduce) { .rosette-lines > * { animation: none; stroke-dashoffset: 0; } }
 
         /* Sprunglink „Zum Inhalt springen“: erst bei Tastaturfokus sichtbar */
         .skip-link { position: absolute; left: 16px; top: -200px; z-index: 100; background: var(--green-deep); color: var(--paper); padding: 12px 20px; font-weight: 600; text-decoration: underline; }
@@ -903,7 +907,7 @@ export default function TazkiyahPrototype() {
         )}
       <div className="min-w-0 flex-1">
         <div id="inhalt" tabIndex={-1}>
-        {page === "home" && <StartPage onGo={goTo} />}
+        {page === "home" && <StartPage onGo={goTo} onOpenAuth={openAuth} loggedIn={!!session} />}
         {page === "tazkiyah30" && FEATURE_TAZKIYAH30 && <Tazkiyah30Page />}
         {page === "aktien" && <AktienPage initialQuery={aktienQuery} />}
         {page === "portfolio" && <PortfolioPage onBack={() => goTo("home")} anchor={activeAnchor} />}

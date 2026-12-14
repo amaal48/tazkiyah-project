@@ -81,3 +81,17 @@ test("Formular: Abschnitte als Liste, Lücken je Abschnitt, zurück in Felder", 
   assert.equal(back.body_md, "## A\nText [x]\n\n## B\nOk\n\n## C\nNeu");
   assert.equal(back.quellen.length, 1);
 });
+
+import { nextIssueAt, fmtNextIssue } from "./weeklyReport.js";
+
+test("nächste Ausgabe: Montag 12 Uhr Berlin", () => {
+  // Montag 14.12.2026, 23:30 Berlin → Montag 21.12.
+  assert.equal(nextIssueAt(new Date("2026-12-14T22:30:00Z")).toISOString(), "2026-12-21T11:00:00.000Z");
+  // Montag 14.12.2026, 10:00 Berlin → heute 12 Uhr
+  assert.equal(nextIssueAt(new Date("2026-12-14T09:00:00Z")).toISOString(), "2026-12-14T11:00:00.000Z");
+  // Sonntag 13.12. → Montag 14.12.
+  assert.equal(nextIssueAt(new Date("2026-12-13T15:00:00Z")).toISOString(), "2026-12-14T11:00:00.000Z");
+  // Sommerzeit: Mittwoch 1.7.2026 → Montag 6.7., 10:00 UTC
+  assert.equal(nextIssueAt(new Date("2026-07-01T08:00:00Z")).toISOString(), "2026-07-06T10:00:00.000Z");
+  assert.equal(fmtNextIssue(new Date("2026-12-21T11:00:00Z")), "Mo., 21.12., 12 Uhr");
+});

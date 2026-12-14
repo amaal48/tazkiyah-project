@@ -1,6 +1,9 @@
 // src/components/StartPage.jsx
 //
-// Startseite (#/), Design B2 „Das Muster, hell“ (16.10.2026), Aufbau nach der Vorlage
+// Startseite (#/), Design B2 „Das Muster, hell“ (16.10.2026). Seit 14.12.2026 Aufbau nach dem Entwurf „Mischung“
+// (Design-Leinwand https://claude.ai/artifact/MJcG6t7uHngFxTrAU6w1TN): Aufmacher mit lebendiger Bericht-Karte und Rosette,
+// Reinigungsrechner, Band „Dein Montag“, „Dein Tazkiyah“, Termine, „Für Deutschland gemacht“, Blog, Grundsätze, Newsletter.
+// Neue Abschnitte in StartSections.jsx; die „Drei Wege“ sind entfallen. Ursprünglicher Aufbau nach der Vorlage
 // tazkiyah-design-b2-startseite.html: Aufmacher mit Spitzbogen und Wochenbericht, grünes Band
 // „Drei Wege durch Tazkiyah“ (Lernen → Selbst prüfen → Dranbleiben; seit 18.10.2026 hell, Entwurf „Startseite ruhiger“), die Tazkiyah 30 und „Diese Woche“
 // in Manuskript-Rahmen, darunter der rechtliche Hinweis. Platzhalter der Vorlage sind durch echte Daten
@@ -12,7 +15,7 @@
 import { useMemo } from "react";
 import { routes } from "../lib/route.js";
 import { usePublishedReports } from "../lib/weeklyReportsData.js";
-import { fmtRange, reportSlug } from "../lib/weeklyReport.js";
+import { fmtNextIssue, fmtRange, nextIssueAt, reportMinutes, reportSlug } from "../lib/weeklyReport.js";
 import { useScreeningList } from "../lib/screeningData.js";
 import { todayIso, upcomingEvents, useCalendarList } from "../lib/calendarData.js";
 import { addDays } from "../calendar/secCalendar.js";
@@ -20,59 +23,25 @@ import { TAZKIYAH30_SIZE } from "../data/tazkiyah30.js";
 import { FEATURE_TAZKIYAH30 } from "../lib/features.js";
 import { LegalNoticeFull } from "./screening/LegalNotice.jsx";
 import NewsletterBox from "./NewsletterBox.jsx";
-import { ArchFrame, Frieze, ManuscriptFrame, OctaStarNumber, StarRule } from "./ornaments.jsx";
-import { AKADEMIE_HAS_LESSONS, AKADEMIE_PRUEFEN_LINK } from "../lib/lessonFiles.js";
-import { SOON_KEYS } from "./Sidebar.jsx";
+import { ArchRosette, GermanyTopics, MondayBand, PurificationCalculator, TrustStrip, YourTazkiyah } from "./StartSections.jsx";
+import { ArchFrame, ManuscriptFrame } from "./ornaments.jsx";
+import { AKADEMIE_HAS_LESSONS } from "../lib/lessonFiles.js";
 import { POSTS } from "../lib/blogPosts.js";
 import { topicLabel } from "../lib/blog.js";
 
 const linkClass = "font-semibold text-[var(--primary)] underline-offset-2 hover:text-[var(--primary-hover)] hover:underline";
-const wayLink = "inline-flex min-h-[44px] items-center font-semibold text-[var(--primary)] underline-offset-4 hover:text-[var(--primary-hover)] hover:underline";
-// Zweiter, kleinerer Link unter dem Hauptlink (höchstens einer je Weg)
-const waySubLink = "-mt-2 inline-flex min-h-[44px] items-center text-[15px] text-[var(--text-soft)] underline underline-offset-4 decoration-[var(--border)] hover:text-[var(--green-deep)] hover:decoration-[var(--text-soft)]";
 
-/** Link auf eine Seite mit Adresse (href) oder über den page-Zustand (page → onGo). */
-function NavLink({ link, onGo, className }) {
-  return link.href ? (
-    <a href={link.href} className={className}>
-      {link.label}
-    </a>
-  ) : (
-    <button type="button" onClick={() => onGo(link.page)} className={className}>
-      {link.label}
-    </button>
+/** „Nächste Ausgabe: Mo., 21.12., 12 Uhr“ unter der Bericht-Karte (14.12.2026). */
+function NextIssue() {
+  const next = useMemo(() => nextIssueAt(new Date()), []);
+  return (
+    <p className="mt-3 border-t border-[var(--border)] pt-3">
+      <span className="inline-flex items-center bg-[var(--green-deep)] px-2.5 py-1 text-[13px] font-semibold text-[var(--paper)]">
+        Nächste Ausgabe: {fmtNextIssue(next)}
+      </span>
+    </p>
   );
 }
-
-const WAYS = [
-  {
-    n: 1,
-    title: "Lernen",
-    text: AKADEMIE_HAS_LESSONS
-      ? "Die Grundlagen, kurz erklärt – von der ersten Aktie bis zur Reinigung."
-      : "Die Grundlagen, kurz erklärt – von der ersten Aktie bis zur Reinigung. Die ersten Lektionen erscheinen in Kürze.",
-    link: { label: AKADEMIE_HAS_LESSONS ? "Zur Akademie →" : "Lernpfad ansehen →", href: routes.lernen() },
-  },
-  {
-    n: 2,
-    title: "Selbst prüfen",
-    // Archiv Tazkiyah 30 (17.10.2026): ohne „30 Beispiele“ und ohne Link auf die Tazkiyah 30
-    text: FEATURE_TAZKIYAH30
-      ? "Wie du erkennst, ob eine Aktie zu deinen Werten passt – mit Methodik, 30 Beispielen und der Aktiensuche."
-      : "Wie du erkennst, ob eine Aktie zu deinen Werten passt – mit der Methodik und der Aktiensuche.",
-    link: { label: "So prüfst du selbst →", href: AKADEMIE_PRUEFEN_LINK },
-    sub: { label: "Aktie nachschlagen", href: routes.aktien() },
-  },
-  {
-    n: 3,
-    title: "Dranbleiben",
-    text: "Wochenbericht und Kalender: was an den Märkten passiert und welche Termine anstehen.",
-    link: { label: "Zum Wochenbericht →", href: routes.wochenbericht() },
-    // Kalender erst, wenn er in der Seitenleiste freigeschaltet ist (SOON_KEYS in Sidebar.jsx)
-    sub: SOON_KEYS.has("kalender") ? null : { label: "Kalender", href: routes.page("calendar") },
-  },
-];
-
 
 /** Karte im Spitzbogen: neueste veröffentlichte Ausgabe (nur status = veroeffentlicht). */
 function WeeklyReportCard({ headingId = "wochenbericht" }) {
@@ -95,13 +64,17 @@ function WeeklyReportCard({ headingId = "wochenbericht" }) {
           <h2 id={headingId} className="font-display mt-2.5 text-[32px] font-semibold leading-[1.1] text-[var(--heading)]">
             {report.titel}
           </h2>
-          <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-[var(--text-soft)]">{report.drei_saetze}</p>
-          <div className="mt-3.5 flex flex-wrap items-baseline justify-between gap-x-4">
+          <p className="mt-3.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">Das Wichtigste in drei Sätzen</p>
+          <p className="mt-1.5 line-clamp-3 text-[15px] leading-relaxed text-[var(--text-soft)]">{report.drei_saetze}</p>
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4">
             <a href={routes.wochenbericht(reportSlug(report))} className={"inline-flex min-h-[44px] items-center " + linkClass}>
               Zum Bericht
             </a>
-            <span className="text-[13px] text-[var(--muted)]">{fmtRange(report.zeitraum_von, report.zeitraum_bis)}</span>
+            <span className="text-[13px] text-[var(--muted)]">
+              {fmtRange(report.zeitraum_von, report.zeitraum_bis)} · ca. {reportMinutes(report)} Min.
+            </span>
           </div>
+          <NextIssue />
         </>
       )}
     </section>
@@ -238,7 +211,7 @@ function ThisWeekBox({ onGo }) {
   );
 }
 
-export default function StartPage({ onGo }) {
+export default function StartPage({ onGo, onOpenAuth, loggedIn = false }) {
   return (
     <div className="font-body">
       {/* Aufmacher */}
@@ -253,22 +226,22 @@ export default function StartPage({ onGo }) {
               Investieren verstehen. <span className="italic text-[var(--gold-soft)]">Schritt für Schritt.</span>
             </h1>
             <p className="mt-[26px] max-w-[560px] text-[20px] leading-relaxed text-[var(--text-soft)] max-[640px]:mt-4 max-[640px]:text-[17px]">
-              Was ist Investieren, wie geht das in Deutschland, und worauf solltest du als Muslim achten? Verständlich erklärt, sorgfältig
-              belegt, unabhängig.
+              Vom ersten Depot bis zur Reinigung, konkret für deutsche Broker, Steuern und ETFs. Und jeden Montag weißt du in fünf
+              Minuten, was am Markt los war.
             </p>
             <div className="mt-[34px] flex flex-wrap gap-3.5 max-[640px]:mt-6">
+              <a href="#abo-start-titel" className="btn-primary">
+                Jeden Montag per Mail
+              </a>
               {AKADEMIE_HAS_LESSONS ? (
-                <a href={routes.lernen()} className="btn-primary">
+                <a href={routes.lernen()} className="btn-secondary">
                   Mit den Grundlagen starten
                 </a>
               ) : (
-                <a href={routes.wochenbericht()} className="btn-primary">
-                  Zum aktuellen Wochenbericht
+                <a href={routes.methodik()} className="btn-secondary">
+                  Worauf du achten solltest
                 </a>
               )}
-              <a href={routes.methodik()} className="btn-secondary">
-                Worauf du achten solltest
-              </a>
             </div>
           </div>
 
@@ -280,6 +253,7 @@ export default function StartPage({ onGo }) {
           </div>
           <div className="w-full min-w-0 flex-[2_1_340px] max-[640px]:hidden">
             <ArchFrame minHeight={520} paddingTop={200} className="mx-auto max-w-[460px]">
+              <ArchRosette className="absolute left-1/2 top-16 -translate-x-1/2" />
               <div className="px-9 pb-9 max-[640px]:px-6 max-[640px]:pb-6">
                 <WeeklyReportCard />
               </div>
@@ -288,43 +262,34 @@ export default function StartPage({ onGo }) {
         </section>
       </div>
 
-      {/* Aus dem Blog (nur mit Beiträgen) */}
-      <BlogStrip />
+      {/* Reinigungsrechner (14.12.2026) */}
+      <PurificationCalculator />
 
-      {/* Drei Wege: hell (18.10.2026), Grün nur noch im Bogen des Aufmachers */}
-      <section aria-labelledby="drei-wege" className="border-y border-[var(--border)] bg-[var(--surface)]">
-        <Frieze />
-        <div className="page py-[72px] max-[640px]:py-14">
-          <h2 id="drei-wege" className="font-display text-center text-[48px] leading-tight text-[var(--green-deep)] max-[640px]:text-[38px]" style={{ margin: 0, fontWeight: 500 }}>
-            Drei Wege durch Tazkiyah
-          </h2>
-          <StarRule className="mx-auto mt-4" />
-          <div className="mt-10 grid gap-10" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
-            {WAYS.map((w) => (
-              <section key={w.n} className="text-center" aria-labelledby={`weg-${w.n}`}>
-                <OctaStarNumber n={w.n} size={72} className="mx-auto" />
-                <h3 id={`weg-${w.n}`} className="font-display text-[34px] font-semibold leading-tight text-[var(--green-deep)]" style={{ margin: "14px 0 0" }}>
-                  <span className="sr-only-label">Weg {w.n}: </span>
-                  {w.title}
-                </h3>
-                <p className="mx-auto mt-2.5 max-w-[320px] text-[17px] leading-relaxed text-[var(--text-soft)]">{w.text}</p>
-                <div className="mt-3 flex flex-col items-center">
-                  <NavLink link={w.link} onGo={onGo} className={wayLink} />
-                  {w.sub && <NavLink link={w.sub} onGo={onGo} className={waySubLink} />}
-                </div>
-              </section>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Dein Montag: Wochenbericht als fester Termin */}
+      <MondayBand />
 
-      {/* Tazkiyah 30 und Diese Woche */}
-      <div className="page pb-8 pt-[72px] max-[640px]:pt-12">
+      {/* Dein Tazkiyah: was sich die Seite für dich merkt */}
+      <YourTazkiyah onGo={onGo} onOpenAuth={onOpenAuth} loggedIn={loggedIn} />
+
+      {/* Termine dieser Woche (echte Daten) und Tazkiyah 30 */}
+      <div className="page pb-16">
         <div className="flex flex-wrap gap-8">
           {FEATURE_TAZKIYAH30 && <Tazkiyah30Box />}
           <ThisWeekBox onGo={onGo} />
         </div>
-        <NewsletterBox idPrefix="abo-start" className="mt-16" />
+      </div>
+
+      {/* Für Deutschland gemacht */}
+      <GermanyTopics />
+
+      {/* Aus dem Blog (nur mit Beiträgen) */}
+      <div className="pt-16">
+        <BlogStrip />
+      </div>
+
+      <div className="page pb-8 pt-4">
+        <TrustStrip />
+        <NewsletterBox idPrefix="abo-start" className="mt-16 scroll-mt-24" />
         <LegalNoticeFull className="mt-12" />
       </div>
     </div>
