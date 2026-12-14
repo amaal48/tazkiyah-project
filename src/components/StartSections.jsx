@@ -134,7 +134,7 @@ export function MondayBand({ aboHref = "#abo-start-titel" }) {
           <h2 id="montag-titel" className="font-display mt-3 text-[48px] leading-[1.05] text-[var(--paper)] max-[640px]:text-[38px]" style={{ fontWeight: 500 }}>
             Jeden Montag um 12 Uhr. Fünf Minuten. Die ganze Woche.
           </h2>
-          <p className="mt-4 text-[18px] leading-relaxed" style={{ color: "#E8E2D2" }}>
+          <p className="mt-4 text-[18px] leading-relaxed text-[var(--on-green-warm)]">
             Was an den Märkten passiert ist und warum, mit Quellen und einer kurzen Einordnung für muslimische Anleger. Kostenlos, ohne Konto.
           </p>
         </div>

@@ -766,6 +766,7 @@ export default function TazkiyahPrototype() {
           --on-primary: var(--paper);
           --on-green: var(--paper);
           --on-green-soft: #DCE5DF;  /* Text auf Grün, gedämpft (10,4 : 1) */
+          --on-green-warm: #E8E2D2;  /* Fließtext auf Grün, warm (Startseite „Dein Montag“; 10,3 : 1) */
           --green-darker: #0F2A21;   /* Kasten „Dein Konto“ in der Seitenleiste */
           --on-green-placeholder: #BFCCC4; /* Platzhalter im Suchfeld der Seitenleiste (ca. 6,4 : 1) */
           --gold-light-55: rgba(231, 207, 149, 0.55); /* Rand Suchfeld, Knöpfe auf Grün */
