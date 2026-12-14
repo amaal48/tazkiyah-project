@@ -16,6 +16,9 @@
 //                           übernimmt der Lauf vorher geprüfte und von Amaal freigegebene Wochenberichte aus Notion
 //                           (src/weekly/notionImport.js). Ohne Schlüssel läuft alles wie bisher (Freigabe von Hand).
 //   NOTION_WOCHENBERICHT_PAGE_ID — optional, Notion-Seite mit den Entwürfen (Standard: „Wochenbericht – Ausarbeitung“)
+//   DEPLOY_HOOK_URL       — optional (14.12.2026): Vercel Deploy Hook für main. Ist er gesetzt und ist eine Ausgabe
+//                           erschienen, wird die Seite neu gebaut, damit die Ausgabe ihren eigenen Kopf bekommt
+//                           (Titel, Beschreibung, Vorschaubild; scripts/prerender.mjs). Ohne ihn passiert nichts.
 //
 // Manuell, nur mit CRON_SECRET: /api/publish-weekly-report?dryRun=1 (zeigt nur, was erscheinen würde)
 //   curl -s -H "Authorization: Bearer $CRON_SECRET" "https://DEINE-ADRESSE/api/publish-weekly-report?dryRun=1"
@@ -25,6 +28,7 @@ import { sendResendBatch, sendResendEmail } from "../src/lib/resend.js";
 import { createNewsletterRepo, sendIssue } from "../src/newsletter/service.js";
 import { createPublishRepo, publishDueReports } from "../src/weekly/publish.js";
 import { createImportRepo, createNotionClient, importFromNotion, DEFAULT_PARENT_PAGE_ID } from "../src/weekly/notionImport.js";
+import { triggerDeployHook } from "../src/lib/deployHook.js";
 
 // Absender: RESEND_FROM_EMAIL (nach eigener Domain bei Resend, z. B. "Tazkiyah <kontakt@tazkiyah.de>"), sonst Resend-Testadresse
 const FROM = (process.env.RESEND_FROM_EMAIL || "").trim() || "Tazkiyah <onboarding@resend.dev>";
@@ -97,5 +101,16 @@ export default async function handler(req, res) {
     sendNewsletter,
     dryRun,
   });
-  return res.status(summary.errors.length ? 500 : 200).json({ ...summary, notionImport });
+  // 3) Seite neu bauen, damit neue Ausgaben ihren eigenen Kopf bekommen (nur mit DEPLOY_HOOK_URL)
+  let deployHook = "nicht nötig";
+  if (!dryRun && summary.published?.length) {
+    deployHook = await triggerDeployHook({ url: process.env.DEPLOY_HOOK_URL });
+    if (!deployHook.ok && !deployHook.skipped) {
+      await sendMail({
+        subject: "Wochenbericht: Neubau der Seite nicht gestartet",
+        text: `Die Ausgabe ist online, aber der Neubau über den Deploy Hook hat nicht geklappt (${deployHook.error}).\n\nDie Ausgabe ist trotzdem lesbar; nur Titel und Vorschaubild für Google und geteilte Links fehlen noch. Abhilfe: in Vercel bei main auf „Redeploy“ klicken.`,
+      });
+    }
+  }
+  return res.status(summary.errors.length ? 500 : 200).json({ ...summary, notionImport, deployHook });
 }
