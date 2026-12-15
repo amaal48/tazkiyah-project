@@ -14,7 +14,7 @@ const CalIcon = () => (
   </svg>
 );
 
-const row = "flex min-h-[46px] w-full items-center justify-between gap-3 border-t border-[#EFE8D6] px-4 text-left text-[var(--text)] no-underline hover:bg-[var(--surface)]";
+const row = "flex min-h-[46px] w-full items-center justify-between gap-3 border-t border-[var(--cal-line-soft)] px-4 text-left text-[var(--text)] no-underline hover:bg-[var(--surface)]";
 
 export default function AddToCalendar({ tickers = [], kinds = FEED_KINDS }) {
   const [open, setOpen] = useState(false);
@@ -62,7 +62,7 @@ export default function AddToCalendar({ tickers = [], kinds = FEED_KINDS }) {
           setOpen(!open);
           setCopied(false);
         }}
-        className="inline-flex min-h-[40px] items-center gap-2 border border-[var(--green-deep)] bg-white px-3.5 text-[15px] font-semibold text-[var(--green-deep)] hover:bg-[var(--surface)]"
+        className="inline-flex min-h-[40px] items-center gap-2 border border-[var(--green-deep)] bg-[var(--card)] px-3.5 text-[15px] font-semibold text-[var(--green-deep)] hover:bg-[var(--surface)]"
       >
         <CalIcon />
         Zum Kalender hinzufügen
@@ -73,7 +73,7 @@ export default function AddToCalendar({ tickers = [], kinds = FEED_KINDS }) {
       {open && (
         <div
           id={menuId}
-          className="absolute left-0 top-12 z-30 w-[340px] max-w-[calc(100vw-40px)] border border-[var(--border)] bg-white shadow-[0_18px_40px_-20px_rgba(20,53,42,.45)] min-[900px]:left-auto min-[900px]:right-0"
+          className="absolute left-0 top-12 z-30 w-[340px] max-w-[calc(100vw-40px)] border border-[var(--border)] bg-[var(--card)] shadow-[0_18px_40px_-20px_var(--shadow-green)] min-[900px]:left-auto min-[900px]:right-0"
         >
           <div className="px-4 pb-3 pt-3.5">
             <p className="text-[15px] font-semibold text-[var(--green-deep)]">Termine in deinen Kalender holen</p>
@@ -99,7 +99,7 @@ export default function AddToCalendar({ tickers = [], kinds = FEED_KINDS }) {
             <span className="text-[15px] font-semibold">{copied ? "Adresse kopiert" : "Andere Kalender-App"}</span>
             <span className="text-[13px] text-[var(--muted)]">{copied ? "jetzt dort einfügen" : "Adresse zum Einfügen"}</span>
           </button>
-          <p className="border-t border-[#EFE8D6] px-4 py-2.5 text-[12px] leading-snug text-[var(--muted)]">
+          <p className="border-t border-[var(--cal-line-soft)] px-4 py-2.5 text-[12px] leading-snug text-[var(--muted)]">
             Neue Aktie gemerkt? Dann hier erneut hinzufügen. Die Adresse enthält nur die Kürzel, Tazkiyah speichert nichts.
           </p>
         </div>

@@ -20,11 +20,11 @@ import AddToCalendar from "./AddToCalendar.jsx";
 const LIST_DAYS = 45;
 
 const KINDS = {
-  zahlen: { label: "Quartalszahlen", chip: "Quartalszahlen", color: "#1F5A43", tint: "#E9EFE7", icon: "M2.5 13.5h11M4 11V7M7 11V4M10 11V8M13 11V5" },
-  hv: { label: "Hauptversammlung", chip: "Hauptversammlungen", color: "#8A6A2B", tint: "#F4ECD9", icon: "M2.5 13.5h11M3.5 6.5h9L8 3zM5 7v5M8 7v5M11 7v5" },
-  wirtschaft: { label: "Notenbank", chip: "Notenbanken", color: "#2E4A66", tint: "#E6EBF1", icon: "M8 2.5v11M2.5 8h11M4 4l8 8M12 4l-8 8" },
-  feiertag: { label: "Börsenfeiertag", chip: "Börsenfeiertage", color: "#8E2F22", tint: "#F5E7E2", icon: "M3 3l10 10M13 3L3 13" },
-  islam: { label: "Islamischer Kalender", chip: "Islamische Tage", color: "#B08A3E", tint: "#F6EED8", icon: "M10.5 2.5a5.5 5.5 0 1 0 3 9.8A4.5 4.5 0 1 1 10.5 2.5z" },
+  zahlen: { label: "Quartalszahlen", chip: "Quartalszahlen", color: "var(--cal-zahlen)", tint: "var(--cal-zahlen-bg)", icon: "M2.5 13.5h11M4 11V7M7 11V4M10 11V8M13 11V5" },
+  hv: { label: "Hauptversammlung", chip: "Hauptversammlungen", color: "var(--cal-hv)", tint: "var(--cal-hv-bg)", icon: "M2.5 13.5h11M3.5 6.5h9L8 3zM5 7v5M8 7v5M11 7v5" },
+  wirtschaft: { label: "Notenbank", chip: "Notenbanken", color: "var(--cal-wirtschaft)", tint: "var(--cal-wirtschaft-bg)", icon: "M8 2.5v11M2.5 8h11M4 4l8 8M12 4l-8 8" },
+  feiertag: { label: "Börsenfeiertag", chip: "Börsenfeiertage", color: "var(--cal-feiertag)", tint: "var(--cal-feiertag-bg)", icon: "M3 3l10 10M13 3L3 13" },
+  islam: { label: "Islamischer Kalender", chip: "Islamische Tage", color: "var(--cal-islam)", tint: "var(--cal-islam-bg)", icon: "M10.5 2.5a5.5 5.5 0 1 0 3 9.8A4.5 4.5 0 1 1 10.5 2.5z" },
 };
 const KIND_ORDER = ["zahlen", "hv", "wirtschaft", "feiertag", "islam"];
 
@@ -53,8 +53,8 @@ function StarPattern({ id }) {
     <svg aria-hidden="true" width="100%" height="100%" className="pointer-events-none absolute inset-0" style={{ opacity: 0.14 }}>
       <defs>
         <pattern id={id} width="56" height="56" patternUnits="userSpaceOnUse">
-          <path d="M28 6 L33 23 L50 28 L33 33 L28 50 L23 33 L6 28 L23 23 Z" fill="none" stroke="#E7CF95" strokeWidth="1" />
-          <path d="M28 14 L38 18 L42 28 L38 38 L28 42 L18 38 L14 28 L18 18 Z" fill="none" stroke="#E7CF95" strokeWidth=".8" />
+          <path d="M28 6 L33 23 L50 28 L33 33 L28 50 L23 33 L6 28 L23 23 Z" fill="none" stroke="var(--gold-light)" strokeWidth="1" />
+          <path d="M28 14 L38 18 L42 28 L38 38 L28 42 L18 38 L14 28 L18 18 Z" fill="none" stroke="var(--gold-light)" strokeWidth=".8" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -64,7 +64,7 @@ function StarPattern({ id }) {
 
 function ImportantBadge() {
   return (
-    <span className="inline-flex items-center gap-1 border border-[var(--gold-line)] bg-[#FBF3DE] px-2 text-[12px] font-bold text-[var(--gold-soft)]">
+    <span className="inline-flex items-center gap-1 border border-[var(--gold-line)] bg-[var(--cal-selected)] px-2 text-[12px] font-bold text-[var(--gold-soft)]">
       <svg width="11" height="11" viewBox="0 0 64 64" aria-hidden="true">
         <path d="M32 4 L39 25 L60 32 L39 39 L32 60 L25 39 L4 32 L25 25 Z" fill="var(--gold)" />
       </svg>
@@ -90,7 +90,7 @@ function EventRow({ e }) {
   const status = e.kind === "zahlen" ? EARNINGS_STATUS_TEXT[e.status] || "voraussichtlich" : null;
   return (
     <li
-      className="flex items-center gap-4 border-b border-[#F0E9D8] py-3 pl-5 pr-4 last:border-b-0 max-[640px]:gap-3 max-[640px]:pl-3 max-[640px]:pr-3"
+      className="flex items-center gap-4 border-b border-[var(--cal-line-row)] py-3 pl-5 pr-4 last:border-b-0 max-[640px]:gap-3 max-[640px]:pl-3 max-[640px]:pr-3"
     >
       <div className="min-w-0 flex-1">
         <span className="inline-flex items-center gap-2 px-2 py-0.5 text-[12px] font-bold uppercase leading-5 tracking-[.08em] text-[var(--text)]" style={{ background: k.tint }}>
@@ -123,7 +123,7 @@ function EventRow({ e }) {
 
 function ViewTabs({ view, setView }) {
   return (
-    <div role="tablist" aria-label="Ansicht" className="inline-flex border border-[var(--border)] bg-white">
+    <div role="tablist" aria-label="Ansicht" className="inline-flex border border-[var(--border)] bg-[var(--card)]">
       {[
         ["liste", "Liste"],
         ["woche", "Woche"],
@@ -302,7 +302,7 @@ export default function CalendarPage({ watchlist = [] }) {
                 aria-pressed={on}
                 onClick={() => toggleKind(k)}
                 className="inline-flex min-h-[40px] flex-none items-center gap-2 border px-3.5 text-[15px] font-semibold"
-                style={{ borderColor: on ? c.color : "var(--border)", background: on ? c.tint : "#FFFFFF", color: on ? "var(--text)" : "var(--muted)" }}
+                style={{ borderColor: on ? c.color : "var(--border)", background: on ? c.tint : "var(--card)", color: on ? "var(--text)" : "var(--muted)" }}
               >
                 <span aria-hidden="true" className="inline-block h-[10px] w-[10px] flex-none box-border" style={on ? { background: c.color } : { border: `1.5px solid ${c.color}` }} />
                 {c.chip}
@@ -313,7 +313,7 @@ export default function CalendarPage({ watchlist = [] }) {
         <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-[var(--border)] pb-3.5">
           <button type="button" role="switch" aria-checked={onlyMine} onClick={toggleMine} className="inline-flex min-h-[40px] items-center gap-2.5 font-semibold text-[var(--heading)]">
             <span aria-hidden="true" className="relative inline-block h-5 w-9 flex-none rounded-full transition-colors" style={{ background: onlyMine ? "var(--primary)" : "var(--border)" }}>
-              <span className="absolute top-[3px] h-3.5 w-3.5 rounded-full bg-white transition-[left]" style={{ left: onlyMine ? 19 : 3 }} />
+              <span className="absolute top-[3px] h-3.5 w-3.5 rounded-full bg-[var(--card)] transition-[left]" style={{ left: onlyMine ? 19 : 3 }} />
             </span>
             Nur meine Watchlist
           </button>
@@ -356,15 +356,15 @@ export default function CalendarPage({ watchlist = [] }) {
                         <span aria-hidden="true" className="h-px flex-1 bg-[var(--gold-line)]" />
                       </div>
                     )}
-                    <section aria-label={dayLong(date)} className="flex items-stretch border border-[#E0D6BF] bg-white">
+                    <section aria-label={dayLong(date)} className="flex items-stretch border border-[var(--cal-line)] bg-[var(--card)]">
                       <div
                         className="flex w-[96px] flex-none flex-col items-center justify-start gap-0.5 px-2 py-3 text-center max-[640px]:w-[64px]"
-                        style={{ background: date === today ? "var(--green-deep)" : "#F1EADB" }}
+                        style={{ background: date === today ? "var(--green-deep)" : "var(--cal-head)" }}
                       >
                         <span className="text-[12px] font-bold uppercase tracking-[.12em] max-[640px]:text-[10px]" style={{ color: date === today ? "var(--gold-light)" : "var(--gold-soft)" }}>{weekdayShort(date)}</span>
                         <span className="font-display text-[40px] font-semibold leading-none max-[640px]:text-[30px]" style={{ color: date === today ? "var(--paper)" : "var(--green-deep)" }}>{Number(date.slice(8))}</span>
                         <span className="text-[12px] max-[640px]:hidden" style={{ color: date === today ? "var(--on-green-soft)" : "var(--muted)" }}>{fmt(date, { month: "long" })}</span>
-                        <span className="mt-1.5 border-t border-[rgba(201,164,92,.5)] pt-1.5 text-[12px] leading-tight max-[640px]:text-[10px]" style={{ color: date === today ? "var(--gold-light)" : "var(--gold-soft)" }}>{hijriShort(date)}</span>
+                        <span className="mt-1.5 border-t border-[var(--gold-line-50)] pt-1.5 text-[12px] leading-tight max-[640px]:text-[10px]" style={{ color: date === today ? "var(--gold-light)" : "var(--gold-soft)" }}>{hijriShort(date)}</span>
                       </div>
                       <ul className="min-w-0 flex-1">
                         {items.map((e) => (
@@ -392,10 +392,10 @@ export default function CalendarPage({ watchlist = [] }) {
                   {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => {
                     const weekend = i5(d);
                     return (
-                      <div key={d} className="min-h-[220px] border border-[#E0D6BF] bg-white">
+                      <div key={d} className="min-h-[220px] border border-[var(--cal-line)] bg-[var(--card)]">
                         <div
                           className="flex flex-col items-start gap-0.5 px-2.5 py-2"
-                          style={{ background: d === today ? "var(--green-deep)" : weekend ? "#EFE9DC" : "#F1EADB", color: d === today ? "var(--paper)" : weekend ? "var(--text-soft)" : "var(--green-deep)" }}
+                          style={{ background: d === today ? "var(--green-deep)" : weekend ? "var(--cal-head-weekend)" : "var(--cal-head)", color: d === today ? "var(--paper)" : weekend ? "var(--text-soft)" : "var(--green-deep)" }}
                         >
                           <span className="text-[12px] font-bold uppercase tracking-[.1em]">{weekdayShort(d)}</span>
                           <span className="font-display text-[30px] font-semibold leading-none">{Number(d.slice(8))}</span>
@@ -408,7 +408,7 @@ export default function CalendarPage({ watchlist = [] }) {
                               href={e.ticker ? routes.stock(e.ticker) : e.url || undefined}
                               target={!e.ticker && e.url ? "_blank" : undefined}
                               rel={!e.ticker && e.url ? "noopener noreferrer" : undefined}
-                              className="mb-1.5 block border border-[#EFE7D3] px-2 py-1.5 hover:bg-[var(--surface)]"
+                              className="mb-1.5 block border border-[var(--bg-deep)] px-2 py-1.5 hover:bg-[var(--surface)]"
                             >
                               <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-[var(--text-soft)]">
                                 <Mark kind={e.kind} size={8} />
@@ -458,9 +458,9 @@ export default function CalendarPage({ watchlist = [] }) {
                       aria-pressed={sel}
                       className="block min-h-[108px] border p-1.5 text-left text-[15px] max-[640px]:min-h-[62px]"
                       style={{
-                        borderColor: sel ? "var(--gold)" : "#E6DCC4",
+                        borderColor: sel ? "var(--gold)" : "var(--cal-line-month)",
                         boxShadow: sel ? "inset 0 0 0 1px var(--gold)" : "none",
-                        background: !inMonth ? "transparent" : sel ? "#FBF3DE" : "#FFFFFF",
+                        background: !inMonth ? "transparent" : sel ? "var(--cal-selected)" : "var(--card)",
                         color: inMonth ? "var(--text)" : "var(--control-border)",
                       }}
                     >

@@ -783,6 +783,21 @@ export default function TazkiyahPrototype() {
           --note-bg: var(--surface); --note-border: var(--gold-line);
           --logo-dot: var(--gold-light);
           --gap-bg: #F3E3B5; --gap-text: #5C4413; /* Lücken [eckige Klammern] auf der Prüfseite (Vorlage) */
+          /* Kalender (CalendarPage.jsx, AddToCalendar.jsx) */
+          --card: #FFFFFF;           /* weiße Karten und Knöpfe */
+          --cal-line: #E0D6BF;       /* Rahmen der Tageskarten */
+          --cal-line-soft: #EFE8D6;  /* Trennlinien im Menü */
+          --cal-line-row: #F0E9D8;   /* Trennlinien zwischen Terminen */
+          --cal-line-month: #E6DCC4; /* Rahmen der Tage im Monat */
+          --cal-head: #F1EADB; --cal-head-weekend: #EFE9DC; /* Datumsfelder */
+          --cal-selected: #FBF3DE;   /* gewählter Tag, Merker */
+          --gold-line-50: rgba(201, 164, 92, 0.5);
+          --shadow-green: rgba(20, 53, 42, 0.45); /* Schatten des Kalender-Menüs */
+          --cal-zahlen: var(--primary);    --cal-zahlen-bg: #E9EFE7;
+          --cal-hv: #8A6A2B;               --cal-hv-bg: #F4ECD9;
+          --cal-wirtschaft: #2E4A66;       --cal-wirtschaft-bg: #E6EBF1;
+          --cal-feiertag: var(--red-soft); --cal-feiertag-bg: #F5E7E2;
+          --cal-islam: var(--gold);        --cal-islam-bg: #F6EED8;
           /* TradingView-Widgets. Werden beim Laden ausgelesen. */
           --tv-line: var(--primary);
           --tv-area-top: rgba(31, 90, 67, 0.16);
