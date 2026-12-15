@@ -4,7 +4,9 @@
 // Filter nach Art, „Nur meine Watchlist“, Ansichten Liste / Woche / Monat, islamisches Datum, Kalenderwochen.
 // Termine: Quartalszahlen und Hauptversammlungen (SEC EDGAR, Tabelle company_calendar), Zinsentscheide Fed/EZB
 // und Börsenfeiertage (src/calendar/marketEvents.js, von Hand gepflegt), besondere islamische Tage (Browser).
-// Noch nicht: Erinnerungen und Kalender-Abo („Mein Kalender“, braucht Konto und Server).
+// Seit 15.12.2026 (Entwurf „Kalender · Mitte“): Kopf wie gehabt, darunter ruhiger (Farbe nur als Quadrat und heller Ton,
+// nur der heutige Tag kräftig) und „Zum Kalender hinzufügen“ (Abo ohne Konto, AddToCalendar.jsx, api/kalender.js).
+// Noch nicht: Erinnerungen.
 
 import { useMemo, useState } from "react";
 import { useScreeningList } from "../lib/screeningData.js";
@@ -13,15 +15,16 @@ import { routes } from "../lib/route.js";
 import { addDays } from "../calendar/secCalendar.js";
 import { marketEvents } from "../calendar/marketEvents.js";
 import { hijriDay, hijriLong, hijriShort, islamicEvents, isoWeek } from "../lib/islamicDate.js";
+import AddToCalendar from "./AddToCalendar.jsx";
 
 const LIST_DAYS = 45;
 
 const KINDS = {
-  zahlen: { label: "Quartalszahlen", chip: "Quartalszahlen", color: "#1F5A43", tint: "#E5ECE3", icon: "M2.5 13.5h11M4 11V7M7 11V4M10 11V8M13 11V5" },
-  hv: { label: "Hauptversammlung", chip: "Hauptversammlungen", color: "#8A6A2B", tint: "#F1E7CF", icon: "M2.5 13.5h11M3.5 6.5h9L8 3zM5 7v5M8 7v5M11 7v5" },
-  wirtschaft: { label: "Notenbank", chip: "Notenbanken", color: "#2E4A66", tint: "#E2E8EF", icon: "M8 2.5v11M2.5 8h11M4 4l8 8M12 4l-8 8" },
-  feiertag: { label: "Börsenfeiertag", chip: "Börsenfeiertage", color: "#8E2F22", tint: "#F3E2DC", icon: "M3 3l10 10M13 3L3 13" },
-  islam: { label: "Islamischer Kalender", chip: "Islamische Tage", color: "#14352A", tint: "#E7CF95", icon: "M10.5 2.5a5.5 5.5 0 1 0 3 9.8A4.5 4.5 0 1 1 10.5 2.5z" },
+  zahlen: { label: "Quartalszahlen", chip: "Quartalszahlen", color: "#1F5A43", tint: "#E9EFE7", icon: "M2.5 13.5h11M4 11V7M7 11V4M10 11V8M13 11V5" },
+  hv: { label: "Hauptversammlung", chip: "Hauptversammlungen", color: "#8A6A2B", tint: "#F4ECD9", icon: "M2.5 13.5h11M3.5 6.5h9L8 3zM5 7v5M8 7v5M11 7v5" },
+  wirtschaft: { label: "Notenbank", chip: "Notenbanken", color: "#2E4A66", tint: "#E6EBF1", icon: "M8 2.5v11M2.5 8h11M4 4l8 8M12 4l-8 8" },
+  feiertag: { label: "Börsenfeiertag", chip: "Börsenfeiertage", color: "#8E2F22", tint: "#F5E7E2", icon: "M3 3l10 10M13 3L3 13" },
+  islam: { label: "Islamischer Kalender", chip: "Islamische Tage", color: "#B08A3E", tint: "#F6EED8", icon: "M10.5 2.5a5.5 5.5 0 1 0 3 9.8A4.5 4.5 0 1 1 10.5 2.5z" },
 };
 const KIND_ORDER = ["zahlen", "hv", "wirtschaft", "feiertag", "islam"];
 
@@ -87,13 +90,13 @@ function EventRow({ e }) {
   const status = e.kind === "zahlen" ? EARNINGS_STATUS_TEXT[e.status] || "voraussichtlich" : null;
   return (
     <li
-      className="flex items-center gap-4 border-b border-[#EFE7D3] py-2.5 pl-4 pr-4 last:border-b-0 max-[640px]:gap-3 max-[640px]:pl-3 max-[640px]:pr-3"
-      style={{ borderLeft: `4px solid ${k.color}`, background: e.kind === "islam" ? "#F7EFD9" : "transparent" }}
+      className="flex items-center gap-4 border-b border-[#F0E9D8] py-3 pl-5 pr-4 last:border-b-0 max-[640px]:gap-3 max-[640px]:pl-3 max-[640px]:pr-3"
     >
       <div className="min-w-0 flex-1">
-        <div className="text-[12px] font-bold uppercase leading-5 tracking-[.1em]" style={{ color: k.color }}>
+        <span className="inline-flex items-center gap-2 px-2 py-0.5 text-[12px] font-bold uppercase leading-5 tracking-[.08em] text-[var(--text)]" style={{ background: k.tint }}>
+          <Mark kind={e.kind} size={9} />
           {k.label}
-        </div>
+        </span>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] leading-snug">
           {title}
           {e.ticker && <span className="font-[IBM_Plex_Mono] text-[13px] text-[var(--muted)]">{e.ticker}</span>}
@@ -120,7 +123,7 @@ function EventRow({ e }) {
 
 function ViewTabs({ view, setView }) {
   return (
-    <div role="tablist" aria-label="Ansicht" className="inline-flex bg-[var(--bg-deep)] p-[3px]">
+    <div role="tablist" aria-label="Ansicht" className="inline-flex border border-[var(--border)] bg-white">
       {[
         ["liste", "Liste"],
         ["woche", "Woche"],
@@ -265,7 +268,7 @@ export default function CalendarPage({ watchlist = [] }) {
                   {next.time ? `, ${next.time} Uhr` : ""}
                 </span>
               </span>
-              <span className="flex-none bg-[var(--green-deep)] px-2 py-0.5 text-[13px] font-bold text-[var(--gold-light)]">{inDays(daysBetween(today, next.date))}</span>
+              <span className="flex-none border border-[var(--green-deep)] px-2 py-0.5 text-[13px] font-semibold text-[var(--green-deep)]">{inDays(daysBetween(today, next.date))}</span>
             </div>
           )}
           {next && (
@@ -279,16 +282,12 @@ export default function CalendarPage({ watchlist = [] }) {
                 {dayLong(next.date)}
                 {next.time ? `, ${next.time} Uhr` : ""}
               </p>
-              <p className="mt-3 inline-block bg-[var(--green-deep)] px-3.5 py-1 text-[14px] font-bold text-[var(--gold-light)]">{inDays(daysBetween(today, next.date))}</p>
+              <p className="mt-3 inline-block border border-[var(--green-deep)] px-3.5 py-0.5 text-[14px] font-semibold text-[var(--green-deep)]">{inDays(daysBetween(today, next.date))}</p>
             </div>
           )}
         </div>
       </div>
-      <div
-        aria-hidden="true"
-        className="h-[10px] border-b border-[var(--gold-line)]"
-        style={{ background: "repeating-linear-gradient(135deg, #C9A45C 0 2px, transparent 2px 9px), #F1E7CF" }}
-      />
+      <div aria-hidden="true" className="h-[3px] bg-[var(--gold-line)]" />
 
       <div className="page pb-20 pt-6">
         {/* Filter und Ansicht */}
@@ -303,21 +302,23 @@ export default function CalendarPage({ watchlist = [] }) {
                 aria-pressed={on}
                 onClick={() => toggleKind(k)}
                 className="inline-flex min-h-[40px] flex-none items-center gap-2 border px-3.5 text-[15px] font-semibold"
-                style={{ borderColor: on ? c.color : "var(--border)", background: on ? c.color : "transparent", color: on ? (k === "islam" ? "#E7CF95" : "#FBF8F0") : "var(--muted)" }}
+                style={{ borderColor: on ? c.color : "var(--border)", background: on ? c.tint : "#FFFFFF", color: on ? "var(--text)" : "var(--muted)" }}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d={c.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <span aria-hidden="true" className="inline-block h-[10px] w-[10px] flex-none box-border" style={on ? { background: c.color } : { border: `1.5px solid ${c.color}` }} />
                 {c.chip}
               </button>
             );
           })}
         </div>
-        <div className="mt-3 flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
-          <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 font-semibold text-[var(--heading)]">
-            <input type="checkbox" checked={onlyMine} onChange={toggleMine} className="h-[17px] w-[17px] accent-[var(--green-deep)]" />
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-[var(--border)] pb-3.5">
+          <button type="button" role="switch" aria-checked={onlyMine} onClick={toggleMine} className="inline-flex min-h-[40px] items-center gap-2.5 font-semibold text-[var(--heading)]">
+            <span aria-hidden="true" className="relative inline-block h-5 w-9 flex-none rounded-full transition-colors" style={{ background: onlyMine ? "var(--primary)" : "var(--border)" }}>
+              <span className="absolute top-[3px] h-3.5 w-3.5 rounded-full bg-white transition-[left]" style={{ left: onlyMine ? 19 : 3 }} />
+            </span>
             Nur meine Watchlist
-          </label>
+          </button>
+          <AddToCalendar tickers={watchlist} kinds={KIND_ORDER.filter((k) => kinds[k])} />
+          <span className="flex-1" />
           <ViewTabs view={view} setView={setView} />
         </div>
         {onlyMine && watch.size === 0 && (
@@ -352,18 +353,18 @@ export default function CalendarPage({ watchlist = [] }) {
                         <span className="text-[14px] text-[var(--muted)] max-[640px]:hidden">
                           {fmt(mon, { day: "numeric", month: "long" })} bis {fmt(addDays(mon, 6), { day: "numeric", month: "long" })}
                         </span>
-                        <span aria-hidden="true" className="h-2 flex-1" style={{ background: "repeating-linear-gradient(135deg, #C9A45C 0 1.5px, transparent 1.5px 7px)" }} />
+                        <span aria-hidden="true" className="h-px flex-1 bg-[var(--gold-line)]" />
                       </div>
                     )}
-                    <section aria-label={dayLong(date)} className="flex items-stretch border border-[var(--border)] bg-[var(--surface)]">
+                    <section aria-label={dayLong(date)} className="flex items-stretch border border-[#E0D6BF] bg-white">
                       <div
                         className="flex w-[96px] flex-none flex-col items-center justify-start gap-0.5 px-2 py-3 text-center max-[640px]:w-[64px]"
-                        style={{ background: date === today ? "var(--gold-soft)" : isoWeek(date) === isoWeek(today) ? "var(--green-deep)" : "var(--primary)" }}
+                        style={{ background: date === today ? "var(--green-deep)" : "#F1EADB" }}
                       >
-                        <span className="text-[12px] font-bold uppercase tracking-[.12em] text-[var(--gold-light)] max-[640px]:text-[10px]">{weekdayShort(date)}</span>
-                        <span className="font-display text-[40px] font-semibold leading-none text-[var(--paper)] max-[640px]:text-[30px]">{Number(date.slice(8))}</span>
-                        <span className="text-[12px] text-[var(--on-green-soft)] max-[640px]:hidden">{fmt(date, { month: "long" })}</span>
-                        <span className="mt-1.5 border-t border-[rgba(231,207,149,.4)] pt-1.5 text-[12px] leading-tight text-[var(--gold-light)] max-[640px]:text-[10px]">{hijriShort(date)}</span>
+                        <span className="text-[12px] font-bold uppercase tracking-[.12em] max-[640px]:text-[10px]" style={{ color: date === today ? "var(--gold-light)" : "var(--gold-soft)" }}>{weekdayShort(date)}</span>
+                        <span className="font-display text-[40px] font-semibold leading-none max-[640px]:text-[30px]" style={{ color: date === today ? "var(--paper)" : "var(--green-deep)" }}>{Number(date.slice(8))}</span>
+                        <span className="text-[12px] max-[640px]:hidden" style={{ color: date === today ? "var(--on-green-soft)" : "var(--muted)" }}>{fmt(date, { month: "long" })}</span>
+                        <span className="mt-1.5 border-t border-[rgba(201,164,92,.5)] pt-1.5 text-[12px] leading-tight max-[640px]:text-[10px]" style={{ color: date === today ? "var(--gold-light)" : "var(--gold-soft)" }}>{hijriShort(date)}</span>
                       </div>
                       <ul className="min-w-0 flex-1">
                         {items.map((e) => (
@@ -391,10 +392,10 @@ export default function CalendarPage({ watchlist = [] }) {
                   {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => {
                     const weekend = i5(d);
                     return (
-                      <div key={d} className="min-h-[220px] border border-[var(--border)] bg-[var(--surface)]">
+                      <div key={d} className="min-h-[220px] border border-[#E0D6BF] bg-white">
                         <div
                           className="flex flex-col items-start gap-0.5 px-2.5 py-2"
-                          style={{ background: d === today ? "var(--gold-soft)" : weekend ? "var(--bg-deep)" : "var(--green-deep)", color: weekend && d !== today ? "var(--text-soft)" : "var(--paper)" }}
+                          style={{ background: d === today ? "var(--green-deep)" : weekend ? "#EFE9DC" : "#F1EADB", color: d === today ? "var(--paper)" : weekend ? "var(--text-soft)" : "var(--green-deep)" }}
                         >
                           <span className="text-[12px] font-bold uppercase tracking-[.1em]">{weekdayShort(d)}</span>
                           <span className="font-display text-[30px] font-semibold leading-none">{Number(d.slice(8))}</span>
@@ -407,10 +408,10 @@ export default function CalendarPage({ watchlist = [] }) {
                               href={e.ticker ? routes.stock(e.ticker) : e.url || undefined}
                               target={!e.ticker && e.url ? "_blank" : undefined}
                               rel={!e.ticker && e.url ? "noopener noreferrer" : undefined}
-                              className="mb-1.5 block px-2 py-1.5 hover:brightness-95"
-                              style={{ borderLeft: `3px solid ${KINDS[e.kind].color}`, background: KINDS[e.kind].tint }}
+                              className="mb-1.5 block border border-[#EFE7D3] px-2 py-1.5 hover:bg-[var(--surface)]"
                             >
-                              <span className="block text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: KINDS[e.kind].color }}>
+                              <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-[var(--text-soft)]">
+                                <Mark kind={e.kind} size={8} />
                                 {KINDS[e.kind].label}
                               </span>
                               <span className="block text-[14px] font-semibold leading-tight text-[var(--text)]">{e.title}</span>
@@ -459,7 +460,7 @@ export default function CalendarPage({ watchlist = [] }) {
                       style={{
                         borderColor: sel ? "var(--gold)" : "#E6DCC4",
                         boxShadow: sel ? "inset 0 0 0 1px var(--gold)" : "none",
-                        background: !inMonth ? "transparent" : sel ? "#FBF3DE" : "var(--surface)",
+                        background: !inMonth ? "transparent" : sel ? "#FBF3DE" : "#FFFFFF",
                         color: inMonth ? "var(--text)" : "var(--control-border)",
                       }}
                     >
@@ -476,10 +477,10 @@ export default function CalendarPage({ watchlist = [] }) {
                         {evs.slice(0, 2).map((e) => (
                           <span
                             key={e.key}
-                            className="mt-1 block overflow-hidden text-ellipsis whitespace-nowrap px-1.5 py-0.5 text-[12px] leading-tight"
-                            style={e.kind === "islam" ? { background: "var(--green-deep)", color: "var(--gold-light)" } : { borderLeft: `3px solid ${KINDS[e.kind].color}`, background: KINDS[e.kind].tint, color: "var(--text)" }}
+                            className="mt-1 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] leading-tight text-[var(--text)]"
                           >
-                            {e.title}
+                            <Mark kind={e.kind} size={7} />
+                            <span className="overflow-hidden text-ellipsis">{e.title}</span>
                           </span>
                         ))}
                         {evs.length > 2 && <span className="mt-0.5 block text-[12px] text-[var(--muted)]">+ {evs.length - 2} weitere</span>}
