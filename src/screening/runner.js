@@ -55,9 +55,9 @@ export function withDeadline(promise, ms) {
 export const INPUT_DATA_VERSION = 2;
 const DAY = 86400000;
 const REFETCH_MIN_DAYS = 7; // frühestens nach 7 Tagen erneut abrufen
-const FILING_LAG_DAYS = 45; // neues Quartal ca. 45 Tage nach Quartalsende veröffentlicht
+export const FILING_LAG_DAYS = 45; // neues Quartal ca. 45 Tage nach Quartalsende veröffentlicht
 const UNIVERSE_RECHECK_DAYS = 90;
-const ANNUAL_FILING_LAG_DAYS = 75; // Jahresbericht ca. 60–90 Tage nach Geschäftsjahresende
+export const ANNUAL_FILING_LAG_DAYS = 75; // Jahresbericht ca. 60–90 Tage nach Geschäftsjahresende
 const LOCK_TTL_SECONDS = 120; // länger als die maximale Laufzeit (60 s)
 
 // ------------------------------------------------------------------ Helfer
