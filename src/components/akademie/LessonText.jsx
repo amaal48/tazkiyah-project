@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Inline } from "../berichte/MarkdownBlocks.jsx";
 import { findGlossar, shortDef } from "../../data/glossar.js";
 import { routes } from "../../lib/route.js";
+import { Baustein } from "./Bausteine.jsx";
 
 function GlossarTerm({ term, text }) {
   const entry = findGlossar(term);
@@ -112,6 +113,8 @@ export function LessonBlocks({ blocks, inBox = false }) {
       }
       case "table":
         return <Table key={i} rows={b.rows} />;
+      case "baustein":
+        return <Baustein key={i} id={b.title} />;
       case "beispiel":
         return (
           <aside key={i} className="my-8 border border-[var(--gold-line)] bg-[var(--tile-gold)] px-6 py-5 max-[640px]:px-4" aria-label="Beispiel">

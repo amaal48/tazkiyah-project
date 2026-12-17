@@ -49,7 +49,7 @@ export function parseLessonInline(text) {
   return out;
 }
 
-const OPTIONS = { inline: parseLessonInline, boxes: ["beispiel"] };
+const OPTIONS = { inline: parseLessonInline, boxes: ["beispiel", "baustein"] };
 
 /** Quiz-Abschnitt → [{ frage, antworten: [{ text, richtig }], erklaerung }] */
 export function parseQuiz(text) {
